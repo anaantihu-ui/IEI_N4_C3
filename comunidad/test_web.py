@@ -135,6 +135,31 @@ class WebTests(TestCase):
         self.assertEqual(response.status_code, 302, getattr(response, 'context', None) and response.context['form'].errors)
         self.assertEqual(self.activity.inscripciones.get().estado, 'cancelada')
 
+
+    def test_bienvenida_publica_and_menu_visibility(self):
+        # 1. Sin sesión: / y /web/ deben responder 200 sin redirigir al login
+        anon = Client()
+        r_root = anon.get('/')
+        # / redirige a /web/ (302) y /web/ responde 200
+        self.assertEqual(r_root.status_code, 302)
+        self.assertEqual(r_root.url, '/web/')
+        r_web = anon.get('/web/')
+        self.assertEqual(r_web.status_code, 200)
+        self.assertContains(r_web, 'Bienvenido a la Plataforma')
+        # Menú privado no debe estar presente sin sesión
+        self.assertNotContains(r_web, 'MI COMUNIDAD')
+
+        # 2. Con sesión: menú visible y bienvenida accesible
+        r_auth = self.client.get('/web/')
+        self.assertEqual(r_auth.status_code, 200)
+        self.assertContains(r_auth, 'MI COMUNIDAD')
+
+    def test_rutas_privadas_requieren_login(self):
+        anon = Client()
+        r = anon.get('/web/actividades/')
+        self.assertEqual(r.status_code, 302)
+        self.assertIn('/web/ingresar/', r.url)
+
     def test_search_pagination_and_escape(self):
         m.Categoria.objects.create(nombre='<script>alert(1)</script>')
         for i in range(14):

@@ -7,9 +7,23 @@ from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.http import HttpResponseRedirect
 from django.urls import reverse, reverse_lazy
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 from rest_framework.exceptions import ValidationError, PermissionDenied as APIPermissionDenied
 from .web_services import ENTIDADES, viewset, puede_escribir, exigir_permiso, guardar, eliminar
+
+
+
+
+class BienvenidaView(TemplateView):
+    template_name = 'comunidad/bienvenida.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            titulo='Bienvenida',
+            menu=[(slug, config[0]) for slug, config in ENTIDADES.items()] if self.request.user.is_authenticated else []
+        )
+        return context
 
 
 def etiqueta(obj):
