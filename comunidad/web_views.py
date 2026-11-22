@@ -1,4 +1,6 @@
+import datetime
 from django.contrib import messages
+from django.utils import timezone
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
@@ -130,6 +132,15 @@ class DetalleView(EntidadMixin, DetailView):
                 value = getattr(self.object, 'get_'+field.name+'_display')()
             if isinstance(value, bool):
                 value = 'Sí' if value else 'No'
+            elif isinstance(value, (datetime.datetime, datetime.date)):
+                if isinstance(value, datetime.datetime):
+                    if timezone.is_aware(value):
+                        local_dt = timezone.localtime(value)
+                    else:
+                        local_dt = value
+                    value = local_dt.strftime('%d/%m/%Y %H:%M')
+                else:
+                    value = value.strftime('%d/%m/%Y')
             fields.append((field.verbose_name, value if value is not None and value != '' else '—'))
         context['campos'] = fields
         return context

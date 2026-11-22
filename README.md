@@ -36,23 +36,25 @@ librerías Python: `sudo apt install python3-venv python3-dev default-libmysqlcl
 
 ## Base de datos y entorno
 
-1. Inicia MySQL y ejecuta `crear_base_datos.sql` como administrador, por ejemplo
-   desde la pestaña SQL de phpMyAdmin. El script crea la base `voluntariados`,
-   el usuario `voluntariados_app` y sus permisos para localhost y 127.0.0.1.
-2. El `.env` entregado ya coincide con el script: conexión TCP a 127.0.0.1:3306.
-   Los valores son públicos y sirven exclusivamente para una demostración local.
+1. Inicia MySQL y ejecuta los scripts SQL como administrador (por ejemplo desde phpMyAdmin):
+   - `sql/01_crear_base_datos.sql`: crea la base de datos `voluntariados`.
+   - `sql/02_crear_usuario_permisos.sql`: crea el usuario `voluntariados_app` y asigna permisos.
+   *(También se conserva `crear_base_datos.sql` en la raíz para compatibilidad con scripts de verificación).*
+2. El `.env` y `.env.example` entregados coinciden con los scripts: conexión TCP a 127.0.0.1:3306.
+   Para esta demostración académica local, ambos archivos tienen configurado `DJANGO_DEBUG=True`
+   para facilitar la visualización inmediata de los estilos CSS y depuración en el entorno del estudiante.
+   **Nota de seguridad:** `DEBUG=True` es exclusivo para desarrollo y demostración local; en un entorno
+   de producción real debe establecerse estrictamente en `False`.
 3. Las tablas se crean con Django:
 
 ```powershell
 python manage.py migrate
 python manage.py createsuperuser
-python manage.py runserver --insecure
+python manage.py runserver 127.0.0.1:8000
 ```
 
-Abre http://127.0.0.1:8000/api-auth/login/ e ingresa con tu superusuario. Después
-abre http://127.0.0.1:8000/api/. Para la Evaluación 2 basta la API; la Evaluación 3 agrega formularios propios bajo /web/.
-`--insecure` sirve los estilos de DRF/admin con DEBUG=False únicamente en esta
-demostración local; no es un comando de despliegue.
+Abre http://127.0.0.1:8000/web/ para la bienvenida pública y http://127.0.0.1:8000/web/ingresar/ para iniciar sesión.
+La API REST continúa disponible bajo http://127.0.0.1:8000/api/.
 
 La consigna exige incluir `.env`. Para datos privados, copia `.env.example` a
 `.env.local` y el SQL a `crear_base_datos_local.sql`; cambia las contraseñas en

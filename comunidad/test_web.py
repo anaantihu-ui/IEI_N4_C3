@@ -136,6 +136,16 @@ class WebTests(TestCase):
         self.assertEqual(self.activity.inscripciones.get().estado, 'cancelada')
 
 
+
+    def test_detalle_formato_fecha_hora_local(self):
+        # Verifica que las fechas se muestren en zona horaria America/Santiago con formato dd/mm/yyyy hh:mm
+        response = self.client.get(self.url('actividades', 'detail', self.activity.pk))
+        self.assertEqual(response.status_code, 200)
+        local_start = timezone.localtime(self.activity.inicio).strftime('%d/%m/%Y %H:%M')
+        local_end = timezone.localtime(self.activity.fin).strftime('%d/%m/%Y %H:%M')
+        self.assertContains(response, local_start)
+        self.assertContains(response, local_end)
+
     def test_bienvenida_publica_and_menu_visibility(self):
         # 1. Sin sesión: / y /web/ deben responder 200 sin redirigir al login
         anon = Client()
