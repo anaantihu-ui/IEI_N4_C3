@@ -12,9 +12,16 @@ CreateView, UpdateView y DeleteView para las diez entidades operativas.
 
 - Web: `http://127.0.0.1:8000/web/ingresar/`.
 - API REST: `http://127.0.0.1:8000/api/`.
-- La raíz `/` abre las actividades web. La web usa la misma base y reglas que la API.
+- Swagger: `http://127.0.0.1:8000/swagger/`.
+- ReDoc: `http://127.0.0.1:8000/redoc/`.
+- Esquema JSON: `http://127.0.0.1:8000/swagger.json`.
+- [Guía para documentar y probar la API](docs/DOCUMENTACION_API.md).
+- La raíz `/` redirige a la bienvenida pública `/web/`. La web usa la misma base y reglas que la API.
 - Consulta [la guía de Evaluación 3](docs/EVALUACION_3.md) para archivos, rutas,
   permisos, demostración y pruebas.
+
+Esta implementación se entrega en **implementacion/voluntariados**. La rama
+`main` conserva otra versión y no contiene estas mismas rutas.
 
 ## Obtener esta implementación
 
@@ -202,7 +209,10 @@ bloqueos de filas. Consulta los resultados reales en [docs/VERIFICACION.md](docs
 | `crear_base_datos.sql` | Crea voluntariados y concede permisos limitados al usuario de aplicación. |
 | `scripts/permisos_pruebas.sql` | Autoriza solo la base desechable de pruebas. |
 | `drf/settings.py` | Lee variables, configura MariaDB, apps, autenticación y paginación. |
-| `drf/urls.py` | Conecta /api/, inicio de sesión y administración. |
+| `drf/urls.py` | Conecta API, web, documentación e inicio de sesión. |
+| `drf/api_docs.py` | Publica Swagger, ReDoc y el contrato JSON solo de la API. |
+| `comunidad/schema.py` | Describe permisos, filtros, errores y respuesta de indicadores. |
+| `comunidad/test_schema.py` | Valida el contrato, las rutas y la privacidad al documentar. |
 | `comunidad/models.py` | Define entidades, relaciones y restricciones de la base. |
 | `comunidad/migrations/0001_initial.py` | Instrucciones versionadas que crean tablas y restricciones. |
 | `comunidad/serializers.py` | Convierte JSON y valida datos y reglas de negocio. |

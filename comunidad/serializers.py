@@ -130,7 +130,7 @@ class ActividadSerializer(OrganizacionScopedSerializer):
     class Meta(BaseSerializer.Meta):
         model = m.Actividad
 
-    def get_cupos_disponibles(self, obj):
+    def get_cupos_disponibles(self, obj) -> int:
         return max(0, obj.cupos - obj.inscripciones.filter(estado='confirmada').count())
 
     def validate(self, attrs):

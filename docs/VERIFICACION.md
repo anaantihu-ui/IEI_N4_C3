@@ -1,3 +1,9 @@
+# Verificación actual: documentación API
+
+Consulta [DOCUMENTACION_API.md](DOCUMENTACION_API.md) para los cambios y pruebas
+de Swagger/ReDoc sobre la implementación actual. Las evidencias MariaDB descritas
+a continuación son históricas; no prueban por sí solas esta nueva versión.
+
 # Verificación de esta revisión — 20 de noviembre de 2026
 
 ## Código revisado y cambios

@@ -7,11 +7,13 @@ from django.db.models.deletion import ProtectedError
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from . import models as m, serializers as s
+from .schema import IndicadoresSerializer
 from .access import administrador, coordinador, exigir_gestion, perfil, actividades_visibles
 
 
@@ -113,6 +115,8 @@ class OrganizacionViewSet(AdminWriteViewSet):
     search_fields = ['nombre', 'descripcion']
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = m.Organizacion.objects.all()
         return qs if administrador(self.request.user) else qs.filter(activa=True)
 
@@ -129,6 +133,8 @@ class PerfilViewSet(AuditedViewSet):
     search_fields = ['usuario__username', 'habilidades']
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = m.Perfil.objects.select_related('usuario', 'organizacion')
         return qs if administrador(self.request.user) else qs.filter(usuario=self.request.user)
 
@@ -145,6 +151,8 @@ class PerfilViewSet(AuditedViewSet):
 
 class OrganizationViewSet(AuditedViewSet):
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = super().get_queryset()
         if administrador(self.request.user):
             return qs
@@ -166,6 +174,8 @@ class ActividadViewSet(AuditedViewSet):
     ordering_fields = ['id', 'inicio', 'fin', 'titulo', 'creado_en']
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = actividades_visibles(self.request.user)
         for field in ['organizacion', 'categoria', 'estado']:
             val = self.request.query_params.get(field)
@@ -207,6 +217,10 @@ class ActividadViewSet(AuditedViewSet):
             allocation.save()
             audit(allocation, self.request.user, 'modificar', old, s.AsignacionRecursoSerializer(allocation).data)
 
+    @swagger_auto_schema(
+        responses={200: IndicadoresSerializer()},
+        operation_description='Indicadores agregados de actividades visibles. Solo administrador o coordinador; aplica los filtros de actividades y el ámbito de organización.',
+    )
     @action(detail=False, methods=['get'])
     def indicadores(self, request):
         if not (administrador(request.user) or coordinador(request.user)):
@@ -248,6 +262,8 @@ class InscripcionViewSet(AuditedViewSet):
     serializer_class = s.InscripcionSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = m.Inscripcion.objects.select_related('actividad__organizacion', 'voluntario__usuario')
         if administrador(self.request.user):
             return qs
@@ -269,6 +285,8 @@ class AsistenciaViewSet(AuditedViewSet):
     serializer_class = s.AsistenciaSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = m.Asistencia.objects.select_related('inscripcion__actividad__organizacion')
         if administrador(self.request.user):
             return qs
@@ -287,6 +305,8 @@ class AsignacionRecursoViewSet(AuditedViewSet):
     serializer_class = s.AsignacionRecursoSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = m.AsignacionRecurso.objects.select_related('actividad__organizacion', 'recurso')
         if administrador(self.request.user):
             return qs
@@ -299,6 +319,8 @@ class IncidenciaViewSet(AuditedViewSet):
     serializer_class = s.IncidenciaSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = m.Incidencia.objects.select_related('actividad__organizacion', 'reportante')
         if administrador(self.request.user):
             return qs
@@ -321,6 +343,8 @@ class AuditoriaViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.serializer_class.Meta.model.objects.none()
         qs = m.EventoAuditoria.objects.all()
         if not administrador(self.request.user):
             if not coordinador(self.request.user):

@@ -1,21 +1,21 @@
 # Guía Paso a Paso para Registro de Evidencias (Evaluación 3)
 
-Esta guía detalla el procedimiento para capturar las evidencias obligatorias exigidas en la rúbrica de la Evaluación 3.
+Esta guía propone evidencias para los requisitos compartidos. La rúbrica completa no está disponible en el repositorio; confirma con ella la cantidad, formato y nombre exigidos.
 
 ---
 
-## Regla de Oro para las Capturas
-Todas las capturas deben realizarse con la **pantalla dividida** o mostrando simultáneamente:
+## Presentación sugerida para las capturas
+Para relacionar una acción con su respuesta, conviene usar **pantalla dividida** o mostrar simultáneamente:
 1. **Lado Izquierdo (Navegador):** Debe verse claramente la **barra de direcciones (URL)** completa.
 2. **Lado Derecho (Terminal PowerShell):** Debe observarse el **registro de Django (`runserver`)** con el método HTTP (`GET` o `POST`), la ruta procesada y el código de estado (`200` o `302`).
 
-El documento final debe llamarse obligatoriamente **`evidencias.pdf`** y debe estar guardado en la raíz del repositorio, junto al archivo `README.md`.
+Como convención del proyecto, el documento final se puede llamar **`evidencias.pdf`** y debe estar guardado en la raíz del repositorio, junto al archivo `README.md`.
 
 ---
 
 ## Tabla de Capturas Paso a Paso
 
-| N° | Requisito de Pauta | URL en el Navegador | Acción a Realizar | Qué debe verse en el Terminal (Log de Django) |
+| N° | Aspecto a demostrar | URL en el Navegador | Acción a Realizar | Qué debe verse en el Terminal (Log de Django) |
 |---|---|---|---|---|
 | **1** | **Vista pública de bienvenida** | `http://127.0.0.1:8000/` | Abrir la raíz sin haber iniciado sesión. Redirige automáticamente a `/web/`. | `GET / 302` seguido de `GET /web/ 200` |
 | **2** | **Protección de rutas privadas** | `http://127.0.0.1:8000/web/actividades/` | Intentar acceder a actividades sin sesión iniciada. | Redirección `GET /web/actividades/ 302` hacia `/web/ingresar/` |
@@ -38,10 +38,17 @@ El documento final debe llamarse obligatoriamente **`evidencias.pdf`** y debe es
 1. Pega cada una de las capturas en orden en un procesador de texto (Microsoft Word o Google Docs) colocando un título breve para cada una.
 2. Exporta el archivo como **`evidencias.pdf`**.
 3. Guarda el archivo directamente en la carpeta:
-   `C:\Users\Home\.gemini\antigravity\scratch\IEI_N4_C3\evidencias.pdf`
+   `evidencias.pdf` junto a `manage.py` en la copia verificada de la rama `implementacion/voluntariados`.
 4. Confirma y sube a Git:
    ```powershell
    git add evidencias.pdf
    git commit -m "Actualizar evidencias.pdf con flujo completo y bienvenida"
    git push origin implementacion/voluntariados
    ```
+
+## Documentación REST
+
+Agrega capturas de `/swagger/`, `/redoc/` y un CRUD autorizado de categorías desde Swagger.
+Muestra el resultado guardado, modificado y eliminado, no solo formularios vacíos.
+Incluye un rechazo por permisos o validación. Oculta contraseñas, cookies y cabeceras Authorization.
+Estas son evidencias sugeridas, no requisitos adicionales atribuidos al profesor.

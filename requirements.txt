@@ -6,3 +6,4 @@ tzdata==2026.3
 python-decouple==3.8
 mysqlclient>=2.2.0,<3.0
 djangorestframework==3.16.1
+drf-yasg[validation]==1.21.11

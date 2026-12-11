@@ -33,7 +33,8 @@ incidencias. La auditoría permanece de solo lectura en la API.
 
 | Ruta | Uso |
 |---|---|
-| / | Redirige al listado web de actividades |
+| / | Redirige a la bienvenida pública /web/ |
+| /web/ | Bienvenida accesible sin iniciar sesión |
 | /web/ingresar/ | Inicio de sesión propio para la web |
 | /web/salir/ | Cierre de sesión mediante POST con CSRF |
 | /web/actividades/ | Lista, búsqueda con ?q= y paginación con ?page= |
@@ -42,9 +43,12 @@ incidencias. La auditoría permanece de solo lectura en la API.
 | /web/actividades/1/editar/ | Editar la actividad |
 | /web/actividades/1/eliminar/ | Confirmar eliminación |
 | /api/ | API REST original |
+| /swagger/ | Documentación interactiva de la API |
+| /redoc/ | Documentación navegable de la API |
+| /swagger.json | Contrato Swagger/OpenAPI 2.0 |
 
 Se repite el patrón para cada entidad. Los identificadores dependen de tu base.
-Todos los módulos web requieren inicio de sesión. Los permisos se comprueban en
+Los módulos de gestión web requieren inicio de sesión; bienvenida y login son públicos. Los permisos se comprueban en
 el servidor: ocultar un botón no es la protección de seguridad.
 
 ## Flujo y reglas de negocio
@@ -80,14 +84,14 @@ Con la base y el .env.local ya configurados, desde la carpeta de manage.py:
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py crear_demo --administrador TU_USUARIO
-.\.venv\Scripts\python.exe manage.py runserver --insecure
+.\.venv\Scripts\python.exe manage.py runserver
 ```
 
 Omite createsuperuser si ya tienes esa cuenta. Reemplaza TU_USUARIO por su nombre.
 Abre http://127.0.0.1:8000/web/ingresar/. El superusuario puede gestionar todas las
 entidades. Los coordinadores gestionan su organización; los voluntarios acceden a
-sus inscripciones, incidencias y perfil. --insecure sirve estilos únicamente en la
-demostración local con DEBUG=False.
+sus inscripciones, incidencias y perfil. El entorno de demostración usa
+DJANGO_DEBUG=True para servir estilos con runserver; revisa .env.local si no aparecen.
 
 No se requieren modelos nuevos ni migraciones nuevas para la capa HTML.
 
@@ -103,6 +107,10 @@ No se requieren modelos nuevos ni migraciones nuevas para la capa HTML.
    una actividad con dependencias: el sistema debe impedirlo.
 
 ## Verificación y límites
+
+El resultado actualizado de la integración de Swagger/ReDoc está en
+[DOCUMENTACION_API.md](DOCUMENTACION_API.md). Los resultados siguientes corresponden
+a la primera entrega de la capa web, antes de los cambios posteriores.
 
 Se agregó comunidad/test_web.py con 19 pruebas web: CRUD de las diez entidades,
 autenticación, CSRF, permisos, filtros por organización, fechas, cupos, duplicados,

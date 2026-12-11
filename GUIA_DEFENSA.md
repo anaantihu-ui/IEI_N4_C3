@@ -35,7 +35,10 @@ Estas preguntas son de práctica; el profesor puede preguntar otras.
 ## Demostración sugerida
 
 Muestra modelos y relaciones, aplica migraciones, inicia sesión y realiza GET de
-lista y detalle, POST, PUT, PATCH y DELETE sobre una categoría sin dependencias.
+lista y detalle, POST, PUT, PATCH y DELETE sobre una categoría sin dependencias
+desde `/swagger/`. Swagger y ReDoc son interfaces de documentación; el contrato
+generado en `/swagger.json` usa Swagger/OpenAPI 2.0. Documentar una operación no
+reemplaza sus permisos ni sus validaciones.
 Después cambia a voluntario para inscribirte, demuestra un duplicado rechazado y
 consulta indicadores/auditoría como coordinador. Explica por qué un voluntario no
 puede leer auditorías ni cambiar su rol. Conserva las salidas de tests y el commit
