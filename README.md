@@ -1,5 +1,14 @@
 # IEI_N4_C3 — Plataforma de Voluntariados y Actividades Comunitarias
 
+> **Entrega de voluntariados:** la implementación con CRUD web mediante CBV, permisos,
+> reglas de negocio, auditoría y documentación Swagger/ReDoc está en
+> [implementacion/voluntariados](https://github.com/anaantihu-ui/IEI_N4_C3/tree/implementacion/voluntariados).
+> Consulta allí el [README de instalación](https://github.com/anaantihu-ui/IEI_N4_C3/blob/implementacion/voluntariados/README.md)
+> y la [guía de la API](https://github.com/anaantihu-ui/IEI_N4_C3/blob/implementacion/voluntariados/docs/DOCUMENTACION_API.md).
+> `main` conserva la versión descrita a continuación: sus rutas y configuración son diferentes.
+> Para la entrega local con MariaDB 10.4.32, utiliza las instrucciones de la rama de implementación.
+
+
 Proyecto académico de Programación Backend desarrollado con **Python, Django y Django REST Framework**. Permite definir y consultar datos de organizaciones, actividades comunitarias, voluntarios, inscripciones y recursos a través de una API REST.
 
 ## Funcionalidades implementadas
