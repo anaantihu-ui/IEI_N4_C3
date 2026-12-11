@@ -8,7 +8,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from . import forms as f, views as api, models as m
-from .access import administrador, coordinador
+from .access import administrador, coordinador, perfil
 
 # slug: título, formulario, ViewSet
 ENTIDADES = {
@@ -24,24 +24,69 @@ ENTIDADES = {
     'incidencias': ('Incidencias', f.IncidenciaForm, api.IncidenciaViewSet),
 }
 
+SECCIONES_EXTRA = [
+    ('auditoria', 'Auditoría'),
+    ('grupos', 'Grupos'),
+]
+
+VISTAS_VOLUNTARIO = {'organizaciones', 'perfiles', 'categorias', 'actividades', 'inscripciones', 'asistencias', 'incidencias'}
+
 
 def viewset(entidad, request):
     view = ENTIDADES[entidad][2]()
-    view.request = SimpleNamespace(user=request.user, query_params={})
+    view.request = SimpleNamespace(user=request.user, query_params=getattr(request, 'GET', {}))
     view.format_kwarg = None
     view.args, view.kwargs = (), {}
     return view
 
 
-def puede_escribir(entidad, user, accion, obj=None):
+def puede_ver(entidad, user):
     if administrador(user):
         return True
-    if entidad in ['organizaciones', 'categorias']:
+    if entidad == 'grupos':
+        return False
+    if coordinador(user):
+        return True
+    if perfil(user):
+        return entidad in VISTAS_VOLUNTARIO
+    return False
+
+
+def menu_para(user):
+    if not user.is_authenticated:
+        return []
+    items = [(slug, config[0]) for slug, config in ENTIDADES.items() if puede_ver(slug, user)]
+    for slug, label in SECCIONES_EXTRA:
+        if puede_ver(slug, user):
+            items.append((slug, label))
+    return items
+
+
+def puede_escribir(entidad, user, accion, obj=None):
+    if accion == 'ver':
+        return puede_ver(entidad, user)
+    if entidad == 'auditoria':
+        return False
+    if administrador(user):
+        return True
+    if entidad in ['grupos', 'organizaciones', 'categorias']:
         return False
     if entidad == 'perfiles':
         return accion == 'editar' and (obj is None or obj.usuario_id == user.pk)
-    if entidad in ['inscripciones', 'incidencias']:
-        return bool(coordinador(user) or getattr(user, 'perfil', None))
+    if entidad == 'inscripciones':
+        if coordinador(user):
+            return obj is None or api.organization_id(obj) == user.perfil.organizacion_id
+        if perfil(user):
+            return True if accion == 'crear' else (obj is None or obj.voluntario.usuario_id == user.pk)
+        return False
+    if entidad == 'incidencias':
+        if coordinador(user):
+            return obj is None or api.organization_id(obj) == user.perfil.organizacion_id
+        if perfil(user):
+            if accion == 'crear':
+                return True
+            return obj is None or (obj.reportante_id == user.pk and obj.estado == m.Incidencia.Estado.ABIERTA)
+        return False
     if not coordinador(user):
         return False
     return obj is None or api.organization_id(obj) == user.perfil.organizacion_id

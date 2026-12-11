@@ -55,4 +55,11 @@ urlpatterns = [
     path('incidencias/<int:pk>/', views.IncidenciaDetailView.as_view(), name='incidencias_detail'),
     path('incidencias/<int:pk>/editar/', views.IncidenciaUpdateView.as_view(), name='incidencias_update'),
     path('incidencias/<int:pk>/eliminar/', views.IncidenciaDeleteView.as_view(), name='incidencias_delete'),
+    path('auditoria/', views.AuditoriaListView.as_view(), name='auditoria_list'),
+    path('auditoria/<int:pk>/', views.AuditoriaDetailView.as_view(), name='auditoria_detail'),
+    path('grupos/', views.GrupoListView.as_view(), name='grupos_list'),
+    path('grupos/nuevo/', views.GrupoCreateView.as_view(), name='grupos_create'),
+    path('grupos/<int:pk>/', views.GrupoDetailView.as_view(), name='grupos_detail'),
+    path('grupos/<int:pk>/editar/', views.GrupoUpdateView.as_view(), name='grupos_update'),
+    path('grupos/<int:pk>/eliminar/', views.GrupoDeleteView.as_view(), name='grupos_delete'),
 ]

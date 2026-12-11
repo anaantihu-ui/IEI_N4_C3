@@ -1,19 +1,24 @@
 import datetime
+import json
 from django.contrib import messages
-from django.utils import timezone
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
-from django.http import HttpResponseRedirect
-from django.urls import reverse, reverse_lazy
+from django.http import HttpResponseRedirect, HttpResponseBadRequest
+from django.urls import NoReverseMatch, reverse, reverse_lazy
+from django.utils import timezone
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 from rest_framework.exceptions import ValidationError, PermissionDenied as APIPermissionDenied
-from .web_services import ENTIDADES, viewset, puede_escribir, exigir_permiso, guardar, eliminar
 
-
+from . import models as m
+from .access import GRUPOS_SISTEMA, administrador
+from .forms import GrupoForm
+from .views import AuditoriaViewSet, audit
+from .web_services import ENTIDADES, viewset, puede_escribir, exigir_permiso, guardar, eliminar, menu_para
 
 
 class BienvenidaView(TemplateView):
@@ -23,13 +28,15 @@ class BienvenidaView(TemplateView):
         context = super().get_context_data(**kwargs)
         context.update(
             titulo='Bienvenida',
-            menu=[(slug, config[0]) for slug, config in ENTIDADES.items()] if self.request.user.is_authenticated else []
+            menu=menu_para(self.request.user),
         )
         return context
 
 
 def etiqueta(obj):
-    for name in ['titulo', 'nombre', 'usuario']:
+    if isinstance(obj, m.EventoAuditoria):
+        return f'{obj.entidad} #{obj.objeto_id} ({obj.accion})'
+    for name in ['titulo', 'nombre', 'name', 'usuario']:
         if hasattr(obj, name):
             return str(getattr(obj, name))
     if hasattr(obj, 'actividad'):
@@ -48,15 +55,27 @@ def errores_formulario(form, detail):
             form.add_error(None, str(error))
 
 
+def _safe_reverse(name, args=None):
+    try:
+        return reverse(name, args=args or [])
+    except NoReverseMatch:
+        return None
+
+
 class EntidadMixin(LoginRequiredMixin):
     login_url = reverse_lazy('web:login')
     entidad = None
     accion = None
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated and self.accion:
-            exigir_permiso(self.entidad, request.user, self.accion)
-        return super().dispatch(request, *args, **kwargs)
+        if request.user.is_authenticated:
+            exigir_permiso(self.entidad, request.user, self.accion or 'ver')
+        try:
+            return super().dispatch(request, *args, **kwargs)
+        except APIPermissionDenied as exc:
+            raise PermissionDenied(str(exc.detail)) from exc
+        except ValidationError:
+            return HttpResponseBadRequest('Filtros inválidos. Revisa los identificadores y las fechas.')
 
     def get_queryset(self):
         qs = viewset(self.entidad, self.request).get_queryset().order_by('pk')
@@ -80,19 +99,27 @@ class EntidadMixin(LoginRequiredMixin):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(titulo=ENTIDADES[self.entidad][0], entidad=self.entidad,
-                       menu=[(slug, config[0]) for slug, config in ENTIDADES.items()],
-                       list_url=reverse(f'web:{self.entidad}_list'),
-                       create_url=reverse(f'web:{self.entidad}_create'),
-                       puede_crear=puede_escribir(self.entidad, self.request.user, 'crear'))
+        puede_crear = puede_escribir(self.entidad, self.request.user, 'crear')
+        context.update(
+            titulo=ENTIDADES[self.entidad][0],
+            entidad=self.entidad,
+            menu=menu_para(self.request.user),
+            list_url=reverse(f'web:{self.entidad}_list'),
+            create_url=_safe_reverse(f'web:{self.entidad}_create') if puede_crear else None,
+            puede_crear=puede_crear,
+        )
         obj = getattr(self, 'object', None)
         if obj:
-            context.update(etiqueta=etiqueta(obj),
+            puede_editar = puede_escribir(self.entidad, self.request.user, 'editar', obj)
+            puede_eliminar = puede_escribir(self.entidad, self.request.user, 'eliminar', obj)
+            context.update(
+                etiqueta=etiqueta(obj),
                 detail_url=reverse(f'web:{self.entidad}_detail', args=[obj.pk]),
-                edit_url=reverse(f'web:{self.entidad}_update', args=[obj.pk]),
-                delete_url=reverse(f'web:{self.entidad}_delete', args=[obj.pk]),
-                puede_editar=puede_escribir(self.entidad, self.request.user, 'editar', obj),
-                puede_eliminar=puede_escribir(self.entidad, self.request.user, 'eliminar', obj))
+                edit_url=_safe_reverse(f'web:{self.entidad}_update', [obj.pk]) if puede_editar else None,
+                delete_url=_safe_reverse(f'web:{self.entidad}_delete', [obj.pk]) if puede_eliminar else None,
+                puede_editar=puede_editar,
+                puede_eliminar=puede_eliminar,
+            )
         return context
 
 
@@ -208,6 +235,252 @@ class CerrarSesionView(LogoutView):
     http_method_names = ['post', 'options']
     next_page = reverse_lazy('web:login')
 
+
+# ══════════════════════════════════════════════════════════════
+#  AUDITORÍA (SOLO LECTURA)
+# ══════════════════════════════════════════════════════════════
+
+class AuditoriaWebMixin(LoginRequiredMixin):
+    login_url = reverse_lazy('web:login')
+    entidad = 'auditoria'
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            exigir_permiso('auditoria', request.user, 'ver')
+        try:
+            return super().dispatch(request, *args, **kwargs)
+        except APIPermissionDenied as exc:
+            raise PermissionDenied(str(exc.detail)) from exc
+        except ValidationError:
+            return HttpResponseBadRequest('Filtros inválidos. Revisa los identificadores y las fechas.')
+
+    def get_queryset(self):
+        view = AuditoriaViewSet()
+        view.request = SimpleNamespaceUser(self.request.user, self.request.GET)
+        view.format_kwarg = None
+        view.args, view.kwargs = (), {}
+        return view.get_queryset()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            titulo='Auditoría (solo lectura)',
+            entidad='auditoria',
+            menu=menu_para(self.request.user),
+            list_url=reverse('web:auditoria_list'),
+            create_url=None,
+            puede_crear=False,
+        )
+        obj = getattr(self, 'object', None)
+        if obj:
+            context.update(
+                etiqueta=etiqueta(obj),
+                detail_url=reverse('web:auditoria_detail', args=[obj.pk]),
+                edit_url=None,
+                delete_url=None,
+                puede_editar=False,
+                puede_eliminar=False,
+            )
+        return context
+
+
+class SimpleNamespaceUser:
+    def __init__(self, user, query_params):
+        self.user = user
+        self.query_params = query_params
+
+
+class AuditoriaListView(AuditoriaWebMixin, ListView):
+    """Listado de eventos de auditoría (solo lectura para administrador y coordinador)."""
+    template_name = 'comunidad/registro_list.html'
+    paginate_by = 15
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        query = self.request.GET.get('q', '').strip()
+        if query:
+            qs = qs.filter(
+                Q(entidad__icontains=query)
+                | Q(accion__icontains=query)
+                | Q(actor_nombre__icontains=query)
+            )
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['q'] = self.request.GET.get('q', '')
+        context['filas'] = [
+            (obj.pk, f'{obj.entidad} #{obj.objeto_id} · {obj.actor_nombre}', obj.accion, reverse('web:auditoria_detail', args=[obj.pk]))
+            for obj in context['object_list']
+        ]
+        return context
+
+
+class AuditoriaDetailView(AuditoriaWebMixin, DetailView):
+    """Detalle inmutable de un evento de auditoría."""
+    template_name = 'comunidad/registro_detail.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        obj = self.object
+        fecha_local = timezone.localtime(obj.fecha).strftime('%d/%m/%Y %H:%M') if timezone.is_aware(obj.fecha) else obj.fecha.strftime('%d/%m/%Y %H:%M')
+        context['campos'] = [
+            ('Entidad', obj.entidad),
+            ('Objeto ID', obj.objeto_id),
+            ('Organización ID', obj.organizacion_id if obj.organizacion_id is not None else '—'),
+            ('Acción', obj.get_accion_display()),
+            ('Actor', obj.actor_nombre),
+            ('Fecha', fecha_local),
+            ('Estado anterior', obj.estado_anterior or '—'),
+            ('Estado nuevo', obj.estado_nuevo or '—'),
+            ('Snapshot anterior', json.dumps(obj.anterior, ensure_ascii=False, indent=2) if obj.anterior else '—'),
+            ('Snapshot posterior', json.dumps(obj.posterior, ensure_ascii=False, indent=2) if obj.posterior else '—'),
+        ]
+        return context
+
+
+# ══════════════════════════════════════════════════════════════
+#  ADMINISTRACIÓN DE GRUPOS (EXCLUSIVO ADMINISTRADOR)
+# ══════════════════════════════════════════════════════════════
+
+class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Restringe el acceso únicamente a superusuarios autorizados."""
+    login_url = reverse_lazy('web:login')
+    entidad = 'grupos'
+
+    def test_func(self):
+        return administrador(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
+            titulo='Grupos de Django',
+            entidad='grupos',
+            menu=menu_para(self.request.user),
+            list_url=reverse('web:grupos_list'),
+            create_url=reverse('web:grupos_create'),
+            puede_crear=True,
+        )
+        obj = getattr(self, 'object', None)
+        if obj:
+            context.update(
+                etiqueta=obj.name,
+                detail_url=reverse('web:grupos_detail', args=[obj.pk]),
+                edit_url=reverse('web:grupos_update', args=[obj.pk]),
+                delete_url=reverse('web:grupos_delete', args=[obj.pk]),
+                puede_editar=obj.name not in GRUPOS_SISTEMA,
+                puede_eliminar=obj.name not in GRUPOS_SISTEMA,
+            )
+        return context
+
+
+def _snapshot_grupo(group):
+    return {
+        'id': group.pk,
+        'name': group.name,
+        'permissions': list(group.permissions.order_by('codename').values_list('codename', flat=True)),
+        'usuarios': list(group.user_set.order_by('username').values_list('username', flat=True)),
+    }
+
+
+class GrupoListView(AdminRequiredMixin, ListView):
+    model = Group
+    template_name = 'comunidad/registro_list.html'
+    paginate_by = 12
+
+    def get_queryset(self):
+        qs = Group.objects.prefetch_related('permissions', 'user_set').order_by('name')
+        query = self.request.GET.get('q', '').strip()
+        if query:
+            qs = qs.filter(name__icontains=query)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['q'] = self.request.GET.get('q', '')
+        context['filas'] = [
+            (obj.pk, obj.name, f'{obj.user_set.count()} usuario(s)', reverse('web:grupos_detail', args=[obj.pk]))
+            for obj in context['object_list']
+        ]
+        return context
+
+
+class GrupoDetailView(AdminRequiredMixin, DetailView):
+    model = Group
+    template_name = 'comunidad/registro_detail.html'
+
+    def get_queryset(self):
+        return Group.objects.prefetch_related('permissions__content_type', 'user_set')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        perms = [f'{p.content_type.app_label}.{p.codename}' for p in self.object.permissions.all()]
+        users = [u.username for u in self.object.user_set.order_by('username')]
+        context['campos'] = [
+            ('Nombre del grupo', self.object.name),
+            ('Grupo canónico del sistema', 'Sí' if self.object.name in GRUPOS_SISTEMA else 'No'),
+            ('Cantidad de permisos', len(perms)),
+            ('Permisos asignados', ', '.join(perms) if perms else '—'),
+            ('Usuarios asignados', ', '.join(users) if users else '—'),
+        ]
+        return context
+
+
+class GrupoCreateView(AdminRequiredMixin, CreateView):
+    model = Group
+    form_class = GrupoForm
+    template_name = 'comunidad/registro_form.html'
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            self.object = form.save()
+            audit(self.object, self.request.user, 'crear', {}, _snapshot_grupo(self.object))
+        messages.success(self.request, 'Grupo creado correctamente.')
+        return HttpResponseRedirect(reverse('web:grupos_detail', args=[self.object.pk]))
+
+
+class GrupoUpdateView(AdminRequiredMixin, UpdateView):
+    queryset = Group.objects.exclude(name__in=GRUPOS_SISTEMA)
+    form_class = GrupoForm
+    template_name = 'comunidad/registro_form.html'
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            before = _snapshot_grupo(self.get_object())
+            self.object = form.save()
+            audit(self.object, self.request.user, 'modificar', before, _snapshot_grupo(self.object))
+        messages.success(self.request, 'Grupo actualizado correctamente.')
+        return HttpResponseRedirect(reverse('web:grupos_detail', args=[self.object.pk]))
+
+
+class GrupoDeleteView(AdminRequiredMixin, DeleteView):
+    queryset = Group.objects.exclude(name__in=GRUPOS_SISTEMA)
+    template_name = 'comunidad/registro_confirm_delete.html'
+    success_url = reverse_lazy('web:grupos_list')
+
+    def form_valid(self, form):
+        obj = self.get_object()
+        with transaction.atomic():
+            before = _snapshot_grupo(obj)
+            audit(obj, self.request.user, 'eliminar', before, {})
+            obj.delete()
+        messages.success(self.request, 'Grupo eliminado correctamente.')
+        return HttpResponseRedirect(self.success_url)
+
+
+# ══════════════════════════════════════════════════════════════
+#  VISTAS CRUD DE ENTIDADES OPERATIVAS
+# ══════════════════════════════════════════════════════════════
 
 class OrganizacionListView(ListaView):
     entidad = 'organizaciones'

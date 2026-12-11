@@ -15,7 +15,11 @@ CreateView, UpdateView y DeleteView para las diez entidades operativas.
 - Swagger: `http://127.0.0.1:8000/swagger/`.
 - ReDoc: `http://127.0.0.1:8000/redoc/`.
 - Esquema JSON: `http://127.0.0.1:8000/swagger.json`.
+- Esquema YAML: `http://127.0.0.1:8000/swagger.yaml`.
+- Grupos: `http://127.0.0.1:8000/web/grupos/` (administrador).
+- Auditoría: `http://127.0.0.1:8000/web/auditoria/` (administrador y coordinador, solo lectura).
 - [Guía para documentar y probar la API](docs/DOCUMENTACION_API.md).
+- [Integración de grupos, auditoría y actualización con cambios locales](docs/INTEGRACION_LOCAL.md).
 - La raíz `/` redirige a la bienvenida pública `/web/`. La web usa la misma base y reglas que la API.
 - Consulta [la guía de Evaluación 3](docs/EVALUACION_3.md) para archivos, rutas,
   permisos, demostración y pruebas.

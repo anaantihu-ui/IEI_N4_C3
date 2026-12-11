@@ -11,8 +11,11 @@ migraciones, roles, validaciones e historial. No se incorpora el modelo de bibli
 | `/swagger/` | Consultar y ejecutar operaciones autorizadas desde Swagger UI. |
 | `/redoc/` | Leer los recursos, parámetros y respuestas en ReDoc. |
 | `/swagger.json` | Descargar el contrato Swagger/OpenAPI 2.0. |
+| `/swagger.yaml` | Descargar el mismo contrato en YAML. |
 
-`drf-yasg[validation]==1.21.11` está incluido en requirements.txt. Se conserva
+`drf-yasg==1.21.18` y `swagger-spec-validator==3.0.4` están incluidos en requirements.txt.
+El validador se declara por separado porque esta versión no ofrece el extra `validation`.
+Se conserva
 Django 4.2.30 con DRF 3.16.1 para la entrega local que usa MariaDB 10.4.32.
 No se actualiza el motor de base de datos del estudiante. Django 4.2 ya no tiene
 soporte: un despliegue público requiere planificar versiones mantenidas de ambos.
@@ -119,7 +122,11 @@ los bloqueos concurrentes de MariaDB ni la instalación de Windows.
 Las evidencias previas conservadas en el repositorio pertenecen a sus revisiones
 respectivas. No se presentan como verificaciones nuevas de tu computador.
 
-## Resultados ejecutados de esta revisión
+## Resultados anteriores: incorporación inicial de Swagger
+
+La verificación de la integración posterior de grupos y auditoría está en
+[INTEGRACION_LOCAL.md](INTEGRACION_LOCAL.md). Los resultados siguientes corresponden
+a la revisión anterior con drf-yasg 1.21.11.
 
 Entorno aislado Linux, Python 3.12.16, Django 4.2.30, DRF 3.16.1 y drf-yasg 1.21.11.
 Revisión realizada sobre eed3373 y los cambios de documentación de esta entrega.

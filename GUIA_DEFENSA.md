@@ -31,6 +31,10 @@ Estas preguntas son de práctica; el profesor puede preguntar otras.
    excluido de Git. Django almacena hashes de contraseñas. Los queryset filtran qué
    registros puede ver cada persona y las validaciones autorizan qué puede cambiar:
    voluntario propio, coordinador de organización y administrador global.
+   Los grupos Administradores, Coordinadores y Voluntarios reflejan esos roles
+   automáticamente. Agregar a alguien a un grupo personalizado no cambia su rol
+   ni le permite acceder a otra organización. Los grupos personalizados se gestionan
+   desde la web por un administrador, con registro de cada cambio.
 
 ## Demostración sugerida
 

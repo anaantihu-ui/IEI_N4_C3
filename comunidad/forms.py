@@ -1,8 +1,10 @@
 """Formularios HTML con widgets explícitos para Evaluación 3."""
 from django import forms
-from django.db.models import Model
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
+from django.db.models import Model, Q
 from . import models as m
-from .access import administrador, coordinador, perfil, actividades_visibles
+from .access import GRUPOS_SISTEMA, administrador, coordinador, perfil, actividades_visibles
 
 
 class FormularioComunidad(forms.ModelForm):
@@ -232,3 +234,62 @@ class IncidenciaForm(FormularioComunidad):
             'estado': forms.Select(attrs={'class': 'control'}),
             'resolucion': forms.Textarea(attrs={'class': 'control', 'rows': 3, 'placeholder': 'Acciones tomadas para resolver...'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not administrador(self.user) and not coordinador(self.user):
+            if not self.instance.pk:
+                self.initial['estado'] = m.Incidencia.Estado.ABIERTA
+            for name in ['estado', 'resolucion']:
+                self.fields[name].disabled = True
+                self.fields[name].help_text = 'Solo un coordinador o administrador gestiona el estado y resolución.'
+
+
+class GrupoForm(forms.ModelForm):
+    """Formulario de administración de grupos Django (exclusivo para administradores)."""
+
+    permissions = forms.ModelMultipleChoiceField(
+        label='Permisos del sistema',
+        queryset=Permission.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'checkbox-list'}),
+        help_text='Solo se listan permisos de comunidad y grupos para evitar concesiones accidentales.'
+    )
+    usuarios = forms.ModelMultipleChoiceField(
+        label='Usuarios asignados',
+        queryset=get_user_model().objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={'class': 'checkbox-list'}),
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name', 'permissions', 'usuarios']
+        labels = {'name': 'Nombre del grupo'}
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'control', 'placeholder': 'Ej. Comité de Revisión'}),
+        }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.fields['permissions'].queryset = Permission.objects.filter(
+            Q(content_type__app_label='comunidad')
+            | Q(content_type__app_label='auth', content_type__model='group')
+        ).select_related('content_type').order_by('content_type__app_label', 'codename')
+        self.fields['usuarios'].queryset = get_user_model().objects.order_by('username')
+        if self.instance.pk:
+            self.fields['usuarios'].initial = self.instance.user_set.all()
+
+    def clean_name(self):
+        name = self.cleaned_data['name']
+        original = Group.objects.filter(pk=self.instance.pk).values_list('name', flat=True).first()
+        if name in GRUPOS_SISTEMA or original in GRUPOS_SISTEMA:
+            raise forms.ValidationError('Los grupos del sistema se administran automáticamente a partir del perfil.')
+        return name
+
+    def save(self, commit=True):
+        group = super().save(commit=commit)
+        if commit:
+            group.user_set.set(self.cleaned_data['usuarios'])
+        return group

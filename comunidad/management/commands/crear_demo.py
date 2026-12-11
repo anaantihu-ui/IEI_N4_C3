@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 from comunidad import models as m, serializers as s
+from comunidad.access import asegurar_grupos_sistema, sincronizar_grupo_usuario
 from comunidad.views import audit
 
 
@@ -55,6 +56,10 @@ class Command(BaseCommand):
                 start = timezone.now() + timedelta(days=7)
                 activity = create(m.Actividad, s.ActividadSerializer, {'titulo': 'Limpieza comunitaria Demo', 'organizacion': org}, {'titulo': 'Limpieza comunitaria Demo', 'organizacion': org.pk, 'coordinador': profiles[0].pk, 'categoria': category.pk, 'ubicacion': place.pk, 'inicio': start, 'fin': start+timedelta(hours=3), 'cupos': 20, 'estado': 'publicada'})
                 create(m.Recurso, s.RecursoSerializer, {'nombre': 'Guantes Demo', 'organizacion': org}, {'nombre': 'Guantes Demo', 'organizacion': org.pk, 'cantidad_total': 20})
+            asegurar_grupos_sistema()
+            sincronizar_grupo_usuario(actor)
+            for p in profiles:
+                sincronizar_grupo_usuario(p.usuario)
         except ValidationError as exc:
             raise CommandError(str(exc.detail)) from exc
         self.stdout.write(self.style.SUCCESS('Datos demo preparados. Cuentas: coordinador_demo y voluntario_demo.'))
