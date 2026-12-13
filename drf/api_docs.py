@@ -11,7 +11,9 @@ schema_view = get_schema_view(
         default_version='v1',
         description=(
             'API REST para organizaciones, personas, actividades, inscripciones, '
-            'asistencia y recursos. Los endpoints aplican permisos por perfil y organización. '
+            'asistencia y recursos. Las cuentas autenticadas necesitan el permiso Django '
+            'view/add/change/delete correspondiente, además del perfil y organización autorizados. '
+            'La lectura pública sin sesión se limita a los catálogos y actividades visibles. '
             'Usa Authorize con una cuenta Django (Basic Auth en la demostración local), '
             'o inicia sesión y envía el token CSRF en operaciones de escritura. '
             'Las fechas usan ISO 8601; las listas se paginan de 50 en 50. '

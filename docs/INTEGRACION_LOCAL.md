@@ -1,5 +1,10 @@
 # Integración de cambios locales — 11 de diciembre de 2026
 
+Este documento conserva el registro de la integración de 01c7e65. La revisión
+posterior de [Evaluación 4](EVALUACION_4.md) aplica los permisos Django al CRUD y
+permite editar los permisos de los grupos reservados, conservando nombre y usuarios.
+Los resultados y comportamientos descritos aquí corresponden a la integración anterior.
+
 Se integraron los cambios recibidos en `revision-local.txt` y `signals.py`,
 reconstruidos sobre eed3373, con la documentación API publicada en 994f14f.
 Se mantiene la aplicación `comunidad` de voluntariados.

@@ -111,7 +111,15 @@ class GruposTests(TestCase):
         self.client.force_login(self.admin)
         for name in GRUPOS_SISTEMA:
             group = Group.objects.get(name=name)
-            self.assertEqual(self.client.post(f'/web/grupos/{group.pk}/editar/', {'name': 'Otro'}).status_code, 404)
+            permisos = list(group.permissions.values_list('pk', flat=True))
+            usuarios = set(group.user_set.values_list('pk', flat=True))
+            response = self.client.post(f'/web/grupos/{group.pk}/editar/', {
+                'name': 'Otro', 'permissions': permisos, 'usuarios': [self.vol_user.pk],
+            })
+            self.assertEqual(response.status_code, 302)
+            group.refresh_from_db()
+            self.assertEqual(group.name, name)
+            self.assertEqual(set(group.user_set.values_list('pk', flat=True)), usuarios)
             self.assertEqual(self.client.post(f'/web/grupos/{group.pk}/eliminar/').status_code, 404)
             self.assertContains(self.client.get(f'/web/grupos/{group.pk}/'), name)
 

@@ -5,6 +5,21 @@ voluntarios, coordinadores, inscripciones, asistencia, recursos e incidencias.
 Desarrollado con Django y Django REST Framework, mediante ModelViewSet y Router.
 Incluye historial de cambios, permisos por organización, filtros e indicadores.
 
+## Evaluación 4: autenticación, permisos y documentación
+
+La web utiliza `LoginRequiredMixin` y `PermissionRequiredMixin`. La API también
+comprueba los permisos Django `view`, `add`, `change` y `delete`. Se exige tanto
+el permiso asignado como el rol y el ámbito de organización correspondiente.
+Retirar un permiso bloquea la operación con 403; volver a concederlo la habilita
+en la siguiente solicitud. Los grupos se administran en `/web/grupos/`.
+
+- [Implementación, verificaciones y pasos de actualización](docs/EVALUACION_4.md).
+- [Capturas obligatorias y preparación del PDF](docs/GUIA_EVIDENCIAS.md).
+- [Cinco preguntas para la defensa individual](GUIA_DEFENSA.md).
+
+El PDF existente corresponde al CRUD anterior. **Falta actualizarlo con capturas
+reales de la Evaluación 4 y comprobar esta versión en Windows/MariaDB.**
+
 ## Evaluación 3: interfaz web
 
 La plataforma ahora incluye formularios HTML y CRUD mediante ListView, DetailView,
@@ -101,6 +116,10 @@ No carga información real. Si la actividad demo ya pasó, crea una nueva por la
 
 ## Endpoints y permisos
 
+Con sesión o Basic Auth se requiere el permiso Django de cada operación, además
+de las reglas de la tabla. La consulta anónima de organizaciones activas, categorías
+y actividades públicas continúa disponible; no incluye indicadores ni auditoría.
+
 Cada entidad operativa tiene GET de lista/detalle, POST, PUT, PATCH y DELETE.
 Los permisos y las reglas de integridad pueden rechazar una operación; el CRUD
 no autoriza a borrar registros históricos con dependencias.
@@ -124,6 +143,12 @@ roles están en `Perfil`. El administrador crea cuentas mediante `/api/perfiles/
 con `username`, `password`, `rol` y, para coordinadores, `organizacion`.
 Las contraseñas usan el hash de Django y no aparecen en respuestas ni auditorías.
 La API no expone un campo para convertir una cuenta en superusuario.
+
+Los permisos directos y los de todos los grupos se suman. Los grupos del sistema
+conservan su nombre y su asignación automática por rol; el administrador puede
+editar sus permisos. `migrate`, el login y la carga demo no reponen permisos que
+se hayan retirado de un grupo existente. Un superusuario tiene todos los permisos:
+usa una cuenta coordinadora o voluntaria para demostrar restricciones.
 
 En Postman usa Basic Auth con una cuenta Django; en el navegador usa la sesión
 iniciada en `/api-auth/login/`. Fuera del entorno local debe utilizarse HTTPS.

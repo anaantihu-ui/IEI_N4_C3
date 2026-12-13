@@ -1,5 +1,10 @@
 # Documentación y verificación de la API
 
+La revisión de [Evaluación 4](EVALUACION_4.md) añade comprobación efectiva de
+permisos Django. Cada operación documenta el permiso requerido; un 403 puede
+deberse a su ausencia aunque el usuario tenga el rol correcto. Los permisos por
+perfil y organización siguen siendo obligatorios.
+
 Se adapta la documentación enseñada en `baileytorch/IEI_N4_C1` (commit `eec4839`)
 al dominio de voluntariados. Se conserva la aplicación `comunidad`, sus modelos,
 migraciones, roles, validaciones e historial. No se incorpora el modelo de biblioteca.

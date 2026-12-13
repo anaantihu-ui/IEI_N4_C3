@@ -1,5 +1,9 @@
 # Evaluación 3: formularios, CBV y templates
 
+Para los requisitos acumulativos nuevos de autenticación, grupos y permisos
+consulta [EVALUACION_4.md](EVALUACION_4.md). Los resultados de pruebas de este
+documento pertenecen a la revisión original de Evaluación 3.
+
 La aplicación del proyecto se llama **comunidad**, no mi_app. Se conserva la API
 REST de la Evaluación 2 en /api/ y se incorpora la interfaz web en /web/.
 

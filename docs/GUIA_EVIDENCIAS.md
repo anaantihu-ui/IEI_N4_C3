@@ -1,54 +1,96 @@
-# Guía Paso a Paso para Registro de Evidencias (Evaluación 3)
+# Evidencias obligatorias de Evaluación 4
 
-Esta guía propone evidencias para los requisitos compartidos. La rúbrica completa no está disponible en el repositorio; confirma con ella la cantidad, formato y nombre exigidos.
+Esta guía se basa en las instrucciones de Evaluación 4 recibidas. Se deben entregar
+la URL del repositorio, README y requirements actualizados, .env.example, scripts
+SQL y un PDF de evidencias. El PDF actual de la raíz es del CRUD anterior: todavía
+no demuestra los nuevos requisitos de seguridad y documentación.
 
----
+## Preparación
 
-## Presentación sugerida para las capturas
-Para relacionar una acción con su respuesta, conviene usar **pantalla dividida** o mostrar simultáneamente:
-1. **Lado Izquierdo (Navegador):** Debe verse claramente la **barra de direcciones (URL)** completa.
-2. **Lado Derecho (Terminal PowerShell):** Debe observarse el **registro de Django (`runserver`)** con el método HTTP (`GET` o `POST`), la ruta procesada y el código de estado (`200` o `302`).
+1. Usa la rama `implementacion/voluntariados` actualizada. Conserva el resultado
+   de `git log -1 --oneline` y de las pruebas ejecutadas en tu computador.
+2. Inicia MySQL en XAMPP y Django desde la carpeta de manage.py. Apache permite
+   abrir phpMyAdmin. Verifica que Django utiliza `voluntariados`.
+3. Necesitas una cuenta administradora y otra coordinadora. Si usas `crear_demo`,
+   este crea cuentas ficticias y conserva las contraseñas de las ya existentes.
+4. Usa una ventana normal de Edge para el administrador y una ventana InPrivate
+   para el coordinador. Dos pestañas normales comparten sesión y no sirven para
+   mantener esas dos cuentas separadas.
+5. Sitúa navegador y PowerShell del servidor lado a lado. **La URL debe verse
+   en cada captura y deben incluirse registros visibles de consola o servidor.**
+   No recortes la barra de direcciones. Oculta claves, cookies y Authorization.
 
-Como convención del proyecto, el documento final se puede llamar **`evidencias.pdf`** y debe estar guardado en la raíz del repositorio, junto al archivo `README.md`.
+## Secuencia de capturas
 
----
+El orden y la numeración siguientes son una propuesta para cubrir las evidencias
+obligatorias; no representan una cantidad de capturas fijada por el docente.
 
-## Tabla de Capturas Paso a Paso
+| Captura | Qué demostrar | Acción y resultado esperado |
+|---|---|---|
+| 1 | Login exitoso | Entra como coordinador por `/web/ingresar/`. Muestra la página privada resultante y el usuario; log POST de login 302 y GET posterior 200. Un formulario vacío no demuestra éxito. |
+| 2 | Recurso protegido autorizado | Abre `/web/recursos/` con el coordinador. Debe responder 200 y mostrar solo el ámbito autorizado. |
+| 3 | Grupos y usuarios | Con el administrador abre `/web/grupos/` y el detalle de Coordinadores. Muestra sus miembros y permisos. |
+| 4 | Administración de permisos | Edita Coordinadores y desmarca únicamente `Can add recurso` (`comunidad.add_recurso`). Guarda; muestra la confirmación. Los demás permisos permanecen seleccionados. |
+| 5 | Acceso denegado por permisos | Sin cerrar la sesión del coordinador, escribe `/web/recursos/nuevo/` en la barra. Debe responder 403 y el log debe mostrarlo. También desaparece el botón de crear. |
+| 6 | Permiso restituido | Como administrador vuelve a marcar el mismo permiso. En la ventana coordinadora recarga la URL: formulario 200. Crea un recurso ficticio de su organización y muestra el detalle guardado y el POST 302. |
+| 7 | Logout exitoso | Pulsa Salir desde la cuenta coordinadora. Muestra la pantalla de login y el log POST `/web/salir/` 302. |
+| 8 | Protección sin sesión | Tras salir, escribe `/web/recursos/`. Debe redirigir al login con `next=`; log 302. |
+| 9 | Swagger operativo | Abre `/swagger/`, muestra operaciones y ejecuta una consulta GET. Incluye resultado HTTP y log del servidor. |
+| 10 | ReDoc operativo | Abre `/redoc/`, expande un recurso y muestra sus operaciones/campos con la URL y log GET 200. |
 
-| N° | Aspecto a demostrar | URL en el Navegador | Acción a Realizar | Qué debe verse en el Terminal (Log de Django) |
-|---|---|---|---|---|
-| **1** | **Vista pública de bienvenida** | `http://127.0.0.1:8000/` | Abrir la raíz sin haber iniciado sesión. Redirige automáticamente a `/web/`. | `GET / 302` seguido de `GET /web/ 200` |
-| **2** | **Protección de rutas privadas** | `http://127.0.0.1:8000/web/actividades/` | Intentar acceder a actividades sin sesión iniciada. | Redirección `GET /web/actividades/ 302` hacia `/web/ingresar/` |
-| **3** | **Inicio de sesión (Login)** | `http://127.0.0.1:8000/web/ingresar/` | Ingresar con el usuario administrador o voluntario y enviar el formulario. | `POST /web/ingresar/ 302` hacia la vista de gestión |
-| **4** | **Navegación general (Menú privado)** | `http://127.0.0.1:8000/web/` | Visualizar la bienvenida autenticada y el menú lateral "MI COMUNIDAD" con todas las secciones disponibles. | `GET /web/ 200` |
-| **5** | **ListView (Entidad 1: Categorías)** | `http://127.0.0.1:8000/web/categorias/` | Visualizar el listado de categorías, buscador y botón "+ Crear registro". | `GET /web/categorias/ 200` |
-| **6** | **CreateView (Entidad 1: Categorías)** | `http://127.0.0.1:8000/web/categorias/nuevo/` | Llenar el formulario con los campos (nombre, descripción) y presionar "Guardar". | `GET /web/categorias/nuevo/ 200` y al enviar `POST /web/categorias/nuevo/ 302` |
-| **7** | **DetailView (Entidad 1: Categorías)** | `http://127.0.0.1:8000/web/categorias/<ID>/` | Mostrar la tarjeta de detalle con los datos registrados y los enlaces para editar o eliminar. | `GET /web/categorias/<ID>/ 200` |
-| **8** | **UpdateView (Entidad 1: Categorías)** | `http://127.0.0.1:8000/web/categorias/<ID>/editar/` | Modificar un campo (ej. descripción) y presionar "Guardar cambios". | `GET /web/categorias/<ID>/editar/ 200` y al enviar `POST /web/categorias/<ID>/editar/ 302` |
-| **9** | **DeleteView (Entidad 1: Categorías)** | `http://127.0.0.1:8000/web/categorias/<ID>/eliminar/` | Mostrar la pantalla de confirmación previa de eliminación y confirmar. | `GET /web/categorias/<ID>/eliminar/ 200` y al confirmar `POST /web/categorias/<ID>/eliminar/ 302` |
-| **10** | **ListView (Entidad 2: Actividades)** | `http://127.0.0.1:8000/web/actividades/` | Visualizar el listado de actividades comunitarias disponibles. | `GET /web/actividades/ 200` |
-| **11** | **CreateView (Entidad 2: Actividades)** | `http://127.0.0.1:8000/web/actividades/nuevo/` | Completar el formulario con widgets personalizados (fechas, cupos, selects) y guardar. | `GET /web/actividades/nuevo/ 200` y al enviar `POST /web/actividades/nuevo/ 302` |
-| **12** | **DetailView (Entidad 2: Actividades)** | `http://127.0.0.1:8000/web/actividades/<ID>/` | Mostrar la ficha de la actividad comunitaria con su estado y relaciones. | `GET /web/actividades/<ID>/ 200` |
-| **13** | **UpdateView (Entidad 2: Actividades)** | `http://127.0.0.1:8000/web/actividades/<ID>/editar/` | Cambiar cupos o título y guardar. | `GET /web/actividades/<ID>/editar/ 200` y al enviar `POST /web/actividades/<ID>/editar/ 302` |
-| **14** | **DeleteView (Entidad 2: Actividades)** | `http://127.0.0.1:8000/web/actividades/<ID>/eliminar/` | Mostrar la advertencia de eliminación y confirmar. | `GET /web/actividades/<ID>/eliminar/ 200` y al confirmar `POST /web/actividades/<ID>/eliminar/ 302` |
+Todas las rutas de la tabla comienzan con `http://127.0.0.1:8000` en la entrega local.
+Los IDs de los grupos se obtienen desde el listado, no se deben inventar.
 
----
+Para demostrar también el CRUD de grupos personalizados, crea un grupo de práctica,
+asigna un usuario y un permiso, modifica su nombre y elimina ese grupo de práctica.
+Los grupos del sistema conservan nombre y miembros automáticos; solo se editan sus
+permisos. Los cambios se consultan como administrador en `/web/auditoria/?entidad=group`.
 
-## Generación y Ubicación del PDF
-1. Pega cada una de las capturas en orden en un procesador de texto (Microsoft Word o Google Docs) colocando un título breve para cada una.
-2. Exporta el archivo como **`evidencias.pdf`**.
-3. Guarda el archivo directamente en la carpeta:
-   `evidencias.pdf` junto a `manage.py` en la copia verificada de la rama `implementacion/voluntariados`.
-4. Confirma y sube a Git:
+## Cómo interpretar los permisos
+
+- El superusuario siempre tiene todos los permisos. Una prueba de denegación hecha
+  solo con la cuenta administradora no demuestra la restricción de un coordinador.
+- Django suma permisos directos y de todos los grupos. Si la creación sigue permitida
+  después de desmarcar `add_recurso`, comprueba si la cuenta lo recibe de otro grupo
+  o directamente. Retira solamente la concesión usada en la demostración y restáurala.
+- Tener `add_recurso` no permite crear recursos para otra organización ni cambia el
+  rol del usuario. Las reglas del dominio siguen vigentes.
+- El menú oculto es una ayuda visual; la prueba principal es solicitar la URL y obtener
+  403, además de verificar que un POST sin permiso no crea registros.
+- La documentación es pública. Eso no vuelve públicos los endpoints privados.
+- Para autenticar Swagger puedes usar Django Login o Basic Auth con una cuenta Django;
+  no uses la cuenta MariaDB. Las escrituras con sesión exigen CSRF.
+
+## Pruebas acumulativas
+
+Conserva o renueva las evidencias válidas del CRUD web y REST anteriores. Para API,
+usa datos ficticios sin dependencias y demuestra GET lista, GET detalle, POST, PUT,
+PATCH y DELETE, con el resultado persistido. Para web, demuestra creación, edición y
+borrado efectivo, no solo la apertura de los formularios. Evita borrar historial.
+
+Incluye el registro de `manage.py check`, migraciones y `manage.py test comunidad`.
+Las tres pruebas concurrentes requieren MariaDB/MySQL. Una salida de SQLite no
+acredita esos bloqueos. Revisa el alcance de las pruebas con `docs/EVALUACION_4.md`.
+
+## Preparar y publicar el PDF
+
+1. Coloca las capturas reales en un documento en el orden de la demostración.
+2. Añade a cada captura: acción, cuenta/rol, URL, resultado observado y una breve
+   explicación. Incluye el commit que ejecutaste y la fecha de las evidencias.
+3. Exporta como `evidencias.pdf` y revísalo: textos legibles, URL visible y consola
+   identificable. No conviertas resultados del asistente en capturas de tu computador.
+4. Guarda el PDF junto a manage.py y revisa su cambio antes de publicarlo:
+
    ```powershell
+   git status --short --branch
    git add evidencias.pdf
-   git commit -m "Actualizar evidencias.pdf con flujo completo y bienvenida"
+   git commit -m "Actualizar evidencias de Evaluación 4"
    git push origin implementacion/voluntariados
    ```
 
-## Documentación REST
+Publica únicamente el archivo revisado. No uses `git add .` para incluir por error
+credenciales o respaldos locales. Entrega el enlace completo de la rama correcta:
+https://github.com/anaantihu-ui/IEI_N4_C3/tree/implementacion/voluntariados
 
-Agrega capturas de `/swagger/`, `/redoc/` y un CRUD autorizado de categorías desde Swagger.
-Muestra el resultado guardado, modificado y eliminado, no solo formularios vacíos.
-Incluye un rechazo por permisos o validación. Oculta contraseñas, cookies y cabeceras Authorization.
-Estas son evidencias sugeridas, no requisitos adicionales atribuidos al profesor.
+No se fabrica un PDF con resultados pendientes: las capturas de Windows/MariaDB
+son el paso que debe completarse en el equipo de entrega.

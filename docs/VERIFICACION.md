@@ -1,9 +1,10 @@
-# Verificación actual: grupos, auditoría y documentación API
+# Verificación actual: Evaluación 4
 
-Consulta [INTEGRACION_LOCAL.md](INTEGRACION_LOCAL.md) para la integración y sus
-83 pruebas (80 aprobadas, 3 omitidas en SQLite), y
-[DOCUMENTACION_API.md](DOCUMENTACION_API.md) para Swagger/ReDoc. Las evidencias MariaDB descritas
-a continuación son históricas; no prueban por sí solas esta nueva versión.
+Consulta [EVALUACION_4.md](EVALUACION_4.md) para permisos efectivos, sesiones y
+las comprobaciones de esta revisión. [INTEGRACION_LOCAL.md](INTEGRACION_LOCAL.md)
+registra la integración anterior, y [DOCUMENTACION_API.md](DOCUMENTACION_API.md)
+explica Swagger/ReDoc. Las evidencias MariaDB descritas a continuación son
+históricas; no prueban por sí solas la nueva versión.
 
 # Verificación de esta revisión — 20 de noviembre de 2026
 

@@ -3,6 +3,7 @@ from drf_yasg import openapi
 from drf_yasg.inspectors import SwaggerAutoSchema
 from rest_framework import serializers
 from .serializers import PerfilSerializer
+from .access import METODOS_PERMISO, permiso_modelo
 
 
 POLITICAS = {
@@ -103,7 +104,11 @@ class VoluntariadosAutoSchema(SwaggerAutoSchema):
         summary, description = super().get_summary_and_description()
         model = self.view.get_serializer_class().Meta.model
         policy = POLITICAS.get(model._meta.model_name, '')
-        return summary, '\n\n'.join(part for part in [description, policy] if part)
+        operation = METODOS_PERMISO.get(self.method)
+        required = f'Permiso de la cuenta autenticada: {permiso_modelo(model, operation)}. También se aplican las restricciones por perfil y organización.' if operation else ''
+        if self.get_security() == []:
+            required += ' La consulta sin sesión sigue siendo pública, limitada a los registros visibles.'
+        return summary, '\n\n'.join(part for part in [description, policy, required] if part)
 
     def get_security(self):
         if (self.method == 'GET' and getattr(self.view, 'lectura_publica', False)

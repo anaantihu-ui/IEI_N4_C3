@@ -7,7 +7,8 @@ La fuente única de autoridad para los roles de dominio es:
 
 Los grupos estándar de Django (`Administradores`, `Coordinadores`, `Voluntarios`)
 se sincronizan automáticamente como reflejo de esa regla para evitar dos sistemas
-de roles contradictorios.
+de roles contradictorios. Los permisos asignados habilitan cada operación dentro
+de ese ámbito; el rol por sí solo no basta para ejecutar el CRUD.
 """
 from django.contrib.auth.models import Group, Permission
 from django.db.models import Q
@@ -18,12 +19,19 @@ GRUPO_ADMINISTRADORES = 'Administradores'
 GRUPO_COORDINADORES = 'Coordinadores'
 GRUPO_VOLUNTARIOS = 'Voluntarios'
 GRUPOS_SISTEMA = (GRUPO_ADMINISTRADORES, GRUPO_COORDINADORES, GRUPO_VOLUNTARIOS)
+METODOS_PERMISO = {'GET': 'view', 'HEAD': 'view', 'OPTIONS': 'view',
+                   'POST': 'add', 'PUT': 'change', 'PATCH': 'change', 'DELETE': 'delete'}
+
+
+def permiso_modelo(model, operacion):
+    """Nombre completo del permiso Django, sin consultar registros del dominio."""
+    return f'{model._meta.app_label}.{operacion}_{model._meta.model_name}'
 
 # Permisos de modelos Django alineados con cada rol del dominio.
 PERMISOS_POR_GRUPO = {
     GRUPO_ADMINISTRADORES: None,  # Todos los permisos de comunidad y auth.group
     GRUPO_COORDINADORES: [
-        'view_organizacion', 'view_categoria', 'view_perfil',
+        'view_organizacion', 'view_categoria', 'view_perfil', 'change_perfil',
         'view_ubicacion', 'add_ubicacion', 'change_ubicacion', 'delete_ubicacion',
         'view_actividad', 'add_actividad', 'change_actividad', 'delete_actividad',
         'view_inscripcion', 'add_inscripcion', 'change_inscripcion', 'delete_inscripcion',
@@ -91,12 +99,12 @@ def _asignar_permisos_grupo(group, codenames):
     group.permissions.set(perms)
 
 
-def asegurar_grupos_sistema(sincronizar_permisos=True):
-    """Crea o actualiza los tres grupos estándar sin alterar grupos personalizados."""
+def asegurar_grupos_sistema():
+    """Asigna valores iniciales solo al crear; conserva permisos concedidos/revocados."""
     grupos = {}
     for nombre, codenames in PERMISOS_POR_GRUPO.items():
         group, created = Group.objects.get_or_create(name=nombre)
-        if created or sincronizar_permisos:
+        if created:
             _asignar_permisos_grupo(group, codenames)
         grupos[nombre] = group
     return grupos

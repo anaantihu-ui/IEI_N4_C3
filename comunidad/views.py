@@ -14,14 +14,24 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from . import models as m, serializers as s
 from .schema import IndicadoresSerializer
-from .access import administrador, coordinador, exigir_gestion, perfil, actividades_visibles
+from .access import (administrador, coordinador, exigir_gestion, perfil,
+                     actividades_visibles, METODOS_PERMISO, permiso_modelo)
 
 
 class Acceso(permissions.BasePermission):
+    message = 'No tienes el permiso Django requerido para esta operación.'
+
     def has_permission(self, request, view):
-        if request.method in permissions.SAFE_METHODS and getattr(view, 'lectura_publica', False):
-            return True
-        return request.user.is_authenticated
+        if not request.user.is_authenticated:
+            # Solo los listados/detalles públicos existentes; nunca indicadores privados.
+            return (request.method in permissions.SAFE_METHODS
+                    and getattr(view, 'lectura_publica', False)
+                    and getattr(view, 'action', None) in ['list', 'retrieve', 'metadata'])
+        operacion = METODOS_PERMISO.get(request.method)
+        if not request.user.is_active or not operacion:
+            return False
+        model = view.serializer_class.Meta.model
+        return request.user.has_perm(permiso_modelo(model, operacion))
 
 
 def organization_id(obj):
@@ -340,7 +350,7 @@ class IncidenciaViewSet(AuditedViewSet):
 
 class AuditoriaViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = s.EventoAuditoriaSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [Acceso]
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):

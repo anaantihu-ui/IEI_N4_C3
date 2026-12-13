@@ -48,6 +48,8 @@ class SchemaTests(SimpleTestCase):
         self.assertEqual(data['definitions']['Actividad']['properties']['cupos_disponibles']['type'], 'integer')
         self.assertIn('400', paths['/inscripciones/']['post']['responses'])
         self.assertIn('409', paths['/actividades/{id}/']['delete']['responses'])
+        self.assertIn('comunidad.add_recurso', paths['/recursos/']['post']['description'])
+        self.assertIn('comunidad.change_recurso', paths['/recursos/{id}/']['patch']['description'])
         audit_params = {p['name'] for p in paths['/auditoria/']['get']['parameters']}
         self.assertTrue({'entidad', 'accion', 'objeto_id'} <= audit_params)
 

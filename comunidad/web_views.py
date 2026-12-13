@@ -1,7 +1,7 @@
 import datetime
 import json
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
@@ -18,7 +18,8 @@ from . import models as m
 from .access import GRUPOS_SISTEMA, administrador
 from .forms import GrupoForm
 from .views import AuditoriaViewSet, audit
-from .web_services import ENTIDADES, viewset, puede_escribir, exigir_permiso, guardar, eliminar, menu_para
+from .web_services import (ENTIDADES, viewset, puede_escribir, guardar, eliminar,
+                           menu_para, permiso_entidad)
 
 
 class BienvenidaView(TemplateView):
@@ -62,14 +63,19 @@ def _safe_reverse(name, args=None):
         return None
 
 
-class EntidadMixin(LoginRequiredMixin):
+class EntidadMixin(LoginRequiredMixin, PermissionRequiredMixin):
     login_url = reverse_lazy('web:login')
     entidad = None
     accion = None
 
+    def get_permission_required(self):
+        return (permiso_entidad(self.entidad, self.accion or 'ver'),)
+
+    def has_permission(self):
+        return (super().has_permission()
+                and puede_escribir(self.entidad, self.request.user, self.accion or 'ver'))
+
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            exigir_permiso(self.entidad, request.user, self.accion or 'ver')
         try:
             return super().dispatch(request, *args, **kwargs)
         except APIPermissionDenied as exc:
@@ -240,13 +246,15 @@ class CerrarSesionView(LogoutView):
 #  AUDITORÍA (SOLO LECTURA)
 # ══════════════════════════════════════════════════════════════
 
-class AuditoriaWebMixin(LoginRequiredMixin):
+class AuditoriaWebMixin(LoginRequiredMixin, PermissionRequiredMixin):
     login_url = reverse_lazy('web:login')
     entidad = 'auditoria'
+    permission_required = 'comunidad.view_eventoauditoria'
+
+    def has_permission(self):
+        return super().has_permission() and puede_escribir('auditoria', self.request.user, 'ver')
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            exigir_permiso('auditoria', request.user, 'ver')
         try:
             return super().dispatch(request, *args, **kwargs)
         except APIPermissionDenied as exc:
@@ -343,10 +351,14 @@ class AuditoriaDetailView(AuditoriaWebMixin, DetailView):
 #  ADMINISTRACIÓN DE GRUPOS (EXCLUSIVO ADMINISTRADOR)
 # ══════════════════════════════════════════════════════════════
 
-class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+class AdminRequiredMixin(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin):
     """Restringe el acceso únicamente a superusuarios autorizados."""
     login_url = reverse_lazy('web:login')
     entidad = 'grupos'
+    accion = 'ver'
+
+    def get_permission_required(self):
+        return (permiso_entidad(self.entidad, self.accion),)
 
     def test_func(self):
         return administrador(self.request.user)
@@ -368,7 +380,7 @@ class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
                 detail_url=reverse('web:grupos_detail', args=[obj.pk]),
                 edit_url=reverse('web:grupos_update', args=[obj.pk]),
                 delete_url=reverse('web:grupos_delete', args=[obj.pk]),
-                puede_editar=obj.name not in GRUPOS_SISTEMA,
+                puede_editar=True,
                 puede_eliminar=obj.name not in GRUPOS_SISTEMA,
             )
         return context
@@ -427,6 +439,7 @@ class GrupoDetailView(AdminRequiredMixin, DetailView):
 
 
 class GrupoCreateView(AdminRequiredMixin, CreateView):
+    accion = 'crear'
     model = Group
     form_class = GrupoForm
     template_name = 'comunidad/registro_form.html'
@@ -445,7 +458,8 @@ class GrupoCreateView(AdminRequiredMixin, CreateView):
 
 
 class GrupoUpdateView(AdminRequiredMixin, UpdateView):
-    queryset = Group.objects.exclude(name__in=GRUPOS_SISTEMA)
+    accion = 'editar'
+    queryset = Group.objects.all()
     form_class = GrupoForm
     template_name = 'comunidad/registro_form.html'
 
@@ -464,6 +478,7 @@ class GrupoUpdateView(AdminRequiredMixin, UpdateView):
 
 
 class GrupoDeleteView(AdminRequiredMixin, DeleteView):
+    accion = 'eliminar'
     queryset = Group.objects.exclude(name__in=GRUPOS_SISTEMA)
     template_name = 'comunidad/registro_confirm_delete.html'
     success_url = reverse_lazy('web:grupos_list')

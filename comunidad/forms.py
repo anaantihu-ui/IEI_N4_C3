@@ -253,7 +253,7 @@ class GrupoForm(forms.ModelForm):
         queryset=Permission.objects.none(),
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={'class': 'checkbox-list'}),
-        help_text='Solo se listan permisos de comunidad y grupos para evitar concesiones accidentales.'
+        help_text='Habilitan acciones dentro del rol y organización del usuario. Los permisos de sus grupos y los directos se suman.'
     )
     usuarios = forms.ModelMultipleChoiceField(
         label='Usuarios asignados',
@@ -280,16 +280,22 @@ class GrupoForm(forms.ModelForm):
         self.fields['usuarios'].queryset = get_user_model().objects.order_by('username')
         if self.instance.pk:
             self.fields['usuarios'].initial = self.instance.user_set.all()
+        self.grupo_sistema = self.instance.name in GRUPOS_SISTEMA
+        if self.grupo_sistema:
+            for field in ['name', 'usuarios']:
+                self.fields[field].disabled = True
+            self.fields['name'].help_text = 'Nombre reservado. Puedes editar sus permisos.'
+            self.fields['usuarios'].help_text = 'Se asignan automáticamente según el perfil de cada usuario.'
 
     def clean_name(self):
         name = self.cleaned_data['name']
         original = Group.objects.filter(pk=self.instance.pk).values_list('name', flat=True).first()
-        if name in GRUPOS_SISTEMA or original in GRUPOS_SISTEMA:
-            raise forms.ValidationError('Los grupos del sistema se administran automáticamente a partir del perfil.')
+        if name in GRUPOS_SISTEMA and name != original:
+            raise forms.ValidationError('Este nombre está reservado para un grupo del sistema.')
         return name
 
     def save(self, commit=True):
         group = super().save(commit=commit)
-        if commit:
+        if commit and not self.grupo_sistema:
             group.user_set.set(self.cleaned_data['usuarios'])
         return group

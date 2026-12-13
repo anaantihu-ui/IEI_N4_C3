@@ -5,10 +5,11 @@ persistencia de los ViewSets dentro del mismo bloqueo que utiliza la API.
 """
 from types import SimpleNamespace
 from django.core.exceptions import PermissionDenied
+from django.contrib.auth.models import Group
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from . import forms as f, views as api, models as m
-from .access import administrador, coordinador, perfil
+from .access import administrador, coordinador, perfil, permiso_modelo
 
 # slug: título, formulario, ViewSet
 ENTIDADES = {
@@ -30,6 +31,17 @@ SECCIONES_EXTRA = [
 ]
 
 VISTAS_VOLUNTARIO = {'organizaciones', 'perfiles', 'categorias', 'actividades', 'inscripciones', 'asistencias', 'incidencias'}
+ACCIONES_PERMISO = {'ver': 'view', 'crear': 'add', 'editar': 'change', 'eliminar': 'delete'}
+
+
+def permiso_entidad(entidad, accion):
+    if entidad == 'grupos':
+        model = Group
+    elif entidad == 'auditoria':
+        model = m.EventoAuditoria
+    else:
+        model = ENTIDADES[entidad][2].serializer_class.Meta.model
+    return permiso_modelo(model, ACCIONES_PERMISO[accion])
 
 
 def viewset(entidad, request):
@@ -41,6 +53,8 @@ def viewset(entidad, request):
 
 
 def puede_ver(entidad, user):
+    if not user.is_authenticated or not user.has_perm(permiso_entidad(entidad, 'ver')):
+        return False
     if administrador(user):
         return True
     if entidad == 'grupos':
@@ -65,6 +79,8 @@ def menu_para(user):
 def puede_escribir(entidad, user, accion, obj=None):
     if accion == 'ver':
         return puede_ver(entidad, user)
+    if not user.is_authenticated or not user.has_perm(permiso_entidad(entidad, accion)):
+        return False
     if entidad == 'auditoria':
         return False
     if administrador(user):
@@ -94,7 +110,7 @@ def puede_escribir(entidad, user, accion, obj=None):
 
 def exigir_permiso(entidad, user, accion, obj=None):
     if not puede_escribir(entidad, user, accion, obj):
-        raise PermissionDenied('Tu perfil no permite esta operación.')
+        raise PermissionDenied('Tus permisos o tu perfil no permiten esta operación.')
 
 
 @transaction.atomic

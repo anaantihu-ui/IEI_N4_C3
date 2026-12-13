@@ -1,0 +1,133 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 98 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: drf_yasg, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, comunidad, contenttypes, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying comunidad.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_asignacion_inversa_y_limpieza_respetan_rol (comunidad.test_grupos.GruposTests.test_asignacion_inversa_y_limpieza_respetan_rol) ... ok
+test_asignacion_manual_no_eleva_rol_y_conserva_grupos_personalizados (comunidad.test_grupos.GruposTests.test_asignacion_manual_no_eleva_rol_y_conserva_grupos_personalizados) ... ok
+test_auditoria_web_privada_inmutable_y_filtrada (comunidad.test_grupos.GruposTests.test_auditoria_web_privada_inmutable_y_filtrada) ... ok
+test_cambio_de_rol_no_usa_perfil_cacheado (comunidad.test_grupos.GruposTests.test_cambio_de_rol_no_usa_perfil_cacheado) ... ok
+test_crud_grupos_personalizados_auditado (comunidad.test_grupos.GruposTests.test_crud_grupos_personalizados_auditado) ... ok
+test_filtros_invalidos_devuelven_400_en_web (comunidad.test_grupos.GruposTests.test_filtros_invalidos_devuelven_400_en_web) ... ok
+test_grupos_reflejan_roles_y_permisos (comunidad.test_grupos.GruposTests.test_grupos_reflejan_roles_y_permisos) ... ok
+test_grupos_reservados_no_se_renombran_ni_eliminan (comunidad.test_grupos.GruposTests.test_grupos_reservados_no_se_renombran_ni_eliminan) ... ok
+test_grupos_restringidos_y_menu_por_rol (comunidad.test_grupos.GruposTests.test_grupos_restringidos_y_menu_por_rol) ... ok
+test_migrate_repara_grupos_de_cuentas_existentes_idempotentemente (comunidad.test_grupos.GruposTests.test_migrate_repara_grupos_de_cuentas_existentes_idempotentemente) ... ok
+test_organizacion_inactiva_actualiza_coordinador (comunidad.test_grupos.GruposTests.test_organizacion_inactiva_actualiza_coordinador) ... ok
+test_retirar_superusuario_inactividad_y_borrar_perfil (comunidad.test_grupos.GruposTests.test_retirar_superusuario_inactividad_y_borrar_perfil) ... ok
+test_staff_sin_superusuario_no_accede_admin_global (comunidad.test_grupos.GruposTests.test_staff_sin_superusuario_no_accede_admin_global) ... ok
+test_auditoria_requiere_view_y_sigue_inmutable (comunidad.test_permisos.PermisosTests.test_auditoria_requiere_view_y_sigue_inmutable) ... ok
+test_change_controla_post_web_put_patch_y_botones (comunidad.test_permisos.PermisosTests.test_change_controla_post_web_put_patch_y_botones) ... ok
+test_conceder_permisos_no_eleva_rol_ni_admin_global (comunidad.test_permisos.PermisosTests.test_conceder_permisos_no_eleva_rol_ni_admin_global) ... ok
+test_coordinador_edita_solo_su_perfil_y_puede_perder_ese_permiso (comunidad.test_permisos.PermisosTests.test_coordinador_edita_solo_su_perfil_y_puede_perder_ese_permiso) ... ok
+test_delete_controla_confirmacion_post_y_delete_api (comunidad.test_permisos.PermisosTests.test_delete_controla_confirmacion_post_y_delete_api) ... ok
+test_edicion_de_permisos_exige_csrf_y_no_es_accesible_a_coordinador (comunidad.test_permisos.PermisosTests.test_edicion_de_permisos_exige_csrf_y_no_es_accesible_a_coordinador) ... ok
+test_grupo_personalizado_se_administra_y_habilita_usuario_desde_web (comunidad.test_permisos.PermisosTests.test_grupo_personalizado_se_administra_y_habilita_usuario_desde_web) ... ok
+test_lectura_publica_indicadores_y_documentacion (comunidad.test_permisos.PermisosTests.test_lectura_publica_indicadores_y_documentacion) ... ok
+test_login_rechaza_clave_incorrecta_y_usuario_inactivo (comunidad.test_permisos.PermisosTests.test_login_rechaza_clave_incorrecta_y_usuario_inactivo) ... ok
+test_login_rota_sesion_y_logout_invalida_acceso_con_csrf (comunidad.test_permisos.PermisosTests.test_login_rota_sesion_y_logout_invalida_acceso_con_csrf) ... ok
+test_migrate_login_y_cambio_de_perfil_no_reponen_permisos_revocados (comunidad.test_permisos.PermisosTests.test_migrate_login_y_cambio_de_perfil_no_reponen_permisos_revocados) ... ok
+test_permiso_directo_y_grupos_personalizados_se_suman (comunidad.test_permisos.PermisosTests.test_permiso_directo_y_grupos_personalizados_se_suman) ... ok
+test_permiso_no_permite_operar_en_otra_organizacion (comunidad.test_permisos.PermisosTests.test_permiso_no_permite_operar_en_otra_organizacion) ... ok
+test_retirar_y_reponer_add_desde_web_cambia_acceso_sin_reiniciar_sesion (comunidad.test_permisos.PermisosTests.test_retirar_y_reponer_add_desde_web_cambia_acceso_sin_reiniciar_sesion) ... ok
+test_view_controla_listado_detalle_y_menu (comunidad.test_permisos.PermisosTests.test_view_controla_listado_detalle_y_menu) ... ok
+test_schema_contains_contract_not_private_records (comunidad.test_schema.AuthenticatedSchemaTests.test_schema_contains_contract_not_private_records) ... ok
+test_swagger_session_supplies_csrf_for_authorized_writes (comunidad.test_schema.AuthenticatedSchemaTests.test_swagger_session_supplies_csrf_for_authorized_writes) ... ok
+test_bienvenida_publica_and_menu_visibility (comunidad.test_web.WebTests.test_bienvenida_publica_and_menu_visibility) ... ok
+test_capacity_and_cancellation_share_api_rules (comunidad.test_web.WebTests.test_capacity_and_cancellation_share_api_rules) ... ok
+test_coordinator_scoped_choices_and_writes (comunidad.test_web.WebTests.test_coordinator_scoped_choices_and_writes) ... ok
+test_crud_actividades (comunidad.test_web.WebTests.test_crud_actividades) ... ok
+test_crud_asignaciones (comunidad.test_web.WebTests.test_crud_asignaciones) ... ok
+test_crud_asistencias (comunidad.test_web.WebTests.test_crud_asistencias) ... ok
+test_crud_categorias (comunidad.test_web.WebTests.test_crud_categorias) ... ok
+test_crud_incidencias (comunidad.test_web.WebTests.test_crud_incidencias) ... ok
+test_crud_inscripciones (comunidad.test_web.WebTests.test_crud_inscripciones) ... ok
+test_crud_organizaciones (comunidad.test_web.WebTests.test_crud_organizaciones) ... ok
+test_crud_perfiles (comunidad.test_web.WebTests.test_crud_perfiles) ... ok
+test_crud_recursos (comunidad.test_web.WebTests.test_crud_recursos) ... ok
+test_crud_ubicaciones (comunidad.test_web.WebTests.test_crud_ubicaciones) ... ok
+test_csrf_required_and_no_get_delete (comunidad.test_web.WebTests.test_csrf_required_and_no_get_delete) ... ok
+test_detalle_formato_fecha_hora_local (comunidad.test_web.WebTests.test_detalle_formato_fecha_hora_local) ... ok
+test_invalid_dates_and_audit_rollback (comunidad.test_web.WebTests.test_invalid_dates_and_audit_rollback) ... ok
+test_login_and_logout (comunidad.test_web.WebTests.test_login_and_logout) ... ok
+test_original_state_used_for_validation_and_audit (comunidad.test_web.WebTests.test_original_state_used_for_validation_and_audit) ... ok
+test_protected_delete_keeps_history (comunidad.test_web.WebTests.test_protected_delete_keeps_history) ... ok
+test_rutas_privadas_requieren_login (comunidad.test_web.WebTests.test_rutas_privadas_requieren_login) ... ok
+test_search_pagination_and_escape (comunidad.test_web.WebTests.test_search_pagination_and_escape) ... ok
+test_volunteer_permissions_and_own_signup (comunidad.test_web.WebTests.test_volunteer_permissions_and_own_signup) ... ok
+test_attendance_permission_and_hours (comunidad.tests.PlatformTests.test_attendance_permission_and_hours) ... ok
+test_audit_is_read_only_and_scoped (comunidad.tests.PlatformTests.test_audit_is_read_only_and_scoped) ... ok
+test_browser_login (comunidad.tests.PlatformTests.test_browser_login) ... ok
+test_cancel_records_history_and_releases_related_data (comunidad.tests.PlatformTests.test_cancel_records_history_and_releases_related_data) ... ok
+test_cannot_publish_or_reschedule_in_the_past (comunidad.tests.PlatformTests.test_cannot_publish_or_reschedule_in_the_past) ... ok
+test_capacity_cancel_and_reactivate (comunidad.tests.PlatformTests.test_capacity_cancel_and_reactivate) ... ok
+test_coordinator_cannot_read_private_profile_history (comunidad.tests.PlatformTests.test_coordinator_cannot_read_private_profile_history) ... ok
+test_coordinator_cannot_write_other_organization (comunidad.tests.PlatformTests.test_coordinator_cannot_write_other_organization) ... ok
+test_crud_actividades (comunidad.tests.PlatformTests.test_crud_actividades) ... ok
+test_crud_asignaciones (comunidad.tests.PlatformTests.test_crud_asignaciones) ... ok
+test_crud_asistencias (comunidad.tests.PlatformTests.test_crud_asistencias) ... ok
+test_crud_categorias (comunidad.tests.PlatformTests.test_crud_categorias) ... ok
+test_crud_incidencias (comunidad.tests.PlatformTests.test_crud_incidencias) ... ok
+test_crud_inscripciones (comunidad.tests.PlatformTests.test_crud_inscripciones) ... ok
+test_crud_organizaciones (comunidad.tests.PlatformTests.test_crud_organizaciones) ... ok
+test_crud_perfiles (comunidad.tests.PlatformTests.test_crud_perfiles) ... ok
+test_crud_recursos (comunidad.tests.PlatformTests.test_crud_recursos) ... ok
+test_crud_ubicaciones (comunidad.tests.PlatformTests.test_crud_ubicaciones) ... ok
+test_date_and_capacity_validation (comunidad.tests.PlatformTests.test_date_and_capacity_validation) ... ok
+test_failed_create_leaves_no_audit (comunidad.tests.PlatformTests.test_failed_create_leaves_no_audit) ... ok
+test_inactive_organization_blocks_registration (comunidad.tests.PlatformTests.test_inactive_organization_blocks_registration) ... ok
+test_incident_workflow (comunidad.tests.PlatformTests.test_incident_workflow) ... ok
+test_indicators_are_scoped_and_private (comunidad.tests.PlatformTests.test_indicators_are_scoped_and_private) ... ok
+test_invalid_state_transition_rejected (comunidad.tests.PlatformTests.test_invalid_state_transition_rejected) ... ok
+test_organization_relations_cannot_be_mixed (comunidad.tests.PlatformTests.test_organization_relations_cannot_be_mixed) ... ok
+test_password_hash_and_audit_privacy (comunidad.tests.PlatformTests.test_password_hash_and_audit_privacy) ... ok
+test_private_activity_requires_membership (comunidad.tests.PlatformTests.test_private_activity_requires_membership) ... ok
+test_profile_links_with_history_cannot_change (comunidad.tests.PlatformTests.test_profile_links_with_history_cannot_change) ... ok
+test_protected_delete_rolls_back_audit (comunidad.tests.PlatformTests.test_protected_delete_rolls_back_audit) ... ok
+test_public_and_private_activity_visibility (comunidad.tests.PlatformTests.test_public_and_private_activity_visibility) ... ok
+test_registration_requires_published_future_activity (comunidad.tests.PlatformTests.test_registration_requires_published_future_activity) ... ok
+test_resource_nonoverlap_is_reusable (comunidad.tests.PlatformTests.test_resource_nonoverlap_is_reusable) ... ok
+test_resource_overlap_and_stock_reduction (comunidad.tests.PlatformTests.test_resource_overlap_and_stock_reduction) ... ok
+test_search_filters_and_invalid_dates (comunidad.tests.PlatformTests.test_search_filters_and_invalid_dates) ... ok
+test_volunteer_cannot_escalate_role_or_edit_activity (comunidad.tests.PlatformTests.test_volunteer_cannot_escalate_role_or_edit_activity) ... ok
+test_volunteer_only_sees_own_participation (comunidad.tests.PlatformTests.test_volunteer_only_sees_own_participation) ... ok
+test_volunteer_own_registration_and_duplicate (comunidad.tests.PlatformTests.test_volunteer_own_registration_and_duplicate) ... ok
+test_weak_password_and_duplicate_username_rejected (comunidad.tests.PlatformTests.test_weak_password_and_duplicate_username_rejected) ... ok
+test_filters_indicators_and_business_errors (comunidad.test_schema.SchemaTests.test_filters_indicators_and_business_errors) ... ok
+test_password_is_input_only_and_patch_fields_are_optional (comunidad.test_schema.SchemaTests.test_password_is_input_only_and_patch_fields_are_optional) ... ok
+test_public_docs_do_not_allow_private_api_access (comunidad.test_schema.SchemaTests.test_public_docs_do_not_allow_private_api_access) ... ok
+test_schema_documents_all_crud_and_read_only_audit (comunidad.test_schema.SchemaTests.test_schema_documents_all_crud_and_read_only_audit) ... ok
+test_swagger_and_redoc_render (comunidad.test_schema.SchemaTests.test_swagger_and_redoc_render) ... ok
+test_concurrent_last_seat (comunidad.tests.ConcurrencyTests.test_concurrent_last_seat) ... skipped 'Los bloqueos concurrentes se verifican con MySQL.'
+test_concurrent_overlapping_resources (comunidad.tests.ConcurrencyTests.test_concurrent_overlapping_resources) ... skipped 'Los bloqueos concurrentes se verifican con MySQL.'
+test_concurrent_resource_reservations (comunidad.tests.ConcurrencyTests.test_concurrent_resource_reservations) ... skipped 'Los bloqueos concurrentes se verifican con MySQL.'
+
+----------------------------------------------------------------------
+Ran 98 tests in 31.761s
+
+OK (skipped=3)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
