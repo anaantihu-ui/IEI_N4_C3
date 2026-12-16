@@ -1,10 +1,11 @@
 # Verificación actual: Evaluación 4
 
-Consulta [EVALUACION_4.md](EVALUACION_4.md) para permisos efectivos, sesiones y
-las comprobaciones de esta revisión. [INTEGRACION_LOCAL.md](INTEGRACION_LOCAL.md)
+Consulta [EVALUACION_4.md](EVALUACION_4.md) para permisos efectivos, sesiones, las
+98 pruebas aprobadas en Windows/MariaDB 10.4.32 ([mariadb-evaluacion4-tests.txt](evidencias/mariadb-evaluacion4-tests.txt))
+y las capturas E01–E22 en [evidencias.pdf](../evidencias.pdf). [INTEGRACION_LOCAL.md](INTEGRACION_LOCAL.md)
 registra la integración anterior, y [DOCUMENTACION_API.md](DOCUMENTACION_API.md)
-explica Swagger/ReDoc. Las evidencias MariaDB descritas a continuación son
-históricas; no prueban por sí solas la nueva versión.
+explica Swagger/ReDoc. Las evidencias MariaDB descritas a continuación (20 de noviembre)
+son históricas de la Evaluación 2.
 
 # Verificación de esta revisión — 20 de noviembre de 2026
 

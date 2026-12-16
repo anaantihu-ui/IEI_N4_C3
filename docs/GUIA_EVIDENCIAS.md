@@ -2,8 +2,9 @@
 
 Esta guía se basa en las instrucciones de Evaluación 4 recibidas. Se deben entregar
 la URL del repositorio, README y requirements actualizados, .env.example, scripts
-SQL y un PDF de evidencias. El PDF actual de la raíz es del CRUD anterior: todavía
-no demuestra los nuevos requisitos de seguridad y documentación.
+SQL y un PDF de evidencias. El documento [evidencias.pdf](../evidencias.pdf) ya
+incorpora las capturas E01–E22 (incluida la suite completa de 98 pruebas en MariaDB
+10.4.32) y el PDF de Evaluación 3 se conserva en [evidencias-evaluacion3.pdf](evidencias/evidencias-evaluacion3.pdf).
 
 ## Preparación
 

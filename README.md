@@ -17,8 +17,10 @@ en la siguiente solicitud. Los grupos se administran en `/web/grupos/`.
 - [Capturas obligatorias y preparación del PDF](docs/GUIA_EVIDENCIAS.md).
 - [Cinco preguntas para la defensa individual](GUIA_DEFENSA.md).
 
-El PDF existente corresponde al CRUD anterior. **Falta actualizarlo con capturas
-reales de la Evaluación 4 y comprobar esta versión en Windows/MariaDB.**
+El PDF [evidencias.pdf](evidencias.pdf) reúne las capturas reales de la Evaluación 4
+(E01–E22) y la ejecución completa de las 98 pruebas sobre MariaDB 10.4.32 en Windows
+([registro](docs/evidencias/mariadb-evaluacion4-tests.txt)). El PDF anterior de la
+Evaluación 3 se conserva en [evidencias-evaluacion3.pdf](docs/evidencias/evidencias-evaluacion3.pdf).
 
 ## Evaluación 3: interfaz web
 

@@ -63,7 +63,7 @@ con un coordinador o voluntario y administra permisos desde otra sesión.
 | Variables, SECRET_KEY y credenciales BD | Configuración con python-decouple; .env/.env.example demo y .env.local privado. |
 | .gitignore | Excluye .env.local, entorno virtual y archivos privados; verificador de entrega. |
 | Swagger, ReDoc y OpenAPI | drf-yasg; JSON y YAML; permisos por operación, filtros, respuestas y validación del contrato. |
-| PDF obligatorio | **Pendiente de actualizar con capturas reales del equipo de entrega.** El PDF actual es de la revisión anterior. |
+| PDF obligatorio | [evidencias.pdf](../evidencias.pdf) actualizado con capturas reales (E01–E22) en Windows y MariaDB 10.4.32; PDF previo en [evidencias-evaluacion3.pdf](evidencias/evidencias-evaluacion3.pdf). |
 | Defensa individual | GUIA_DEFENSA.md: cinco preguntas nuevas y repaso acumulativo. |
 
 La matriz identifica código y pruebas; no certifica una calificación ni que la
@@ -148,4 +148,12 @@ Las pruebas comprueban respuestas HTTP, persistencia, 403 sin cambios en datos,
 auditoría, menú, restricciones de organización, login, logout, invalidación de sesión
 y CSRF. No acreditan el JavaScript del navegador ni sustituyen capturas reales.
 No se ha realizado una nueva instalación limpia ni accedido al XAMPP del estudiante.
-El PDF anterior se conserva hasta disponer de evidencias auténticas para reemplazarlo.
+El PDF anterior se conserva como referencia histórica en `docs/evidencias/evidencias-evaluacion3.pdf`.
+
+## Verificación en Windows y MariaDB 10.4.32 (14 y 15 de diciembre de 2026)
+
+Ejecución realizada en el equipo de entrega (`Windows PowerShell`, Python 3.11.9,
+Django 4.2.30, MariaDB 10.4.32, base `voluntariados` y base aislada `test_voluntariados`):
+
+- **Suite completa (`.\.venv\Scripts\python.exe manage.py test comunidad -v 2`):** **98 pruebas en 470.577 s — `OK` (0 omitidas)**, incluyendo las 3 pruebas de concurrencia (`ConcurrencyTests`) en MariaDB. Registro en [mariadb-evaluacion4-tests.txt](evidencias/mariadb-evaluacion4-tests.txt) y captura `E22` en [evidencias.pdf](../evidencias.pdf).
+- **Evidencias manuales (`E01`–`E21` en `evidencias.pdf`):** conexión y arranque sin migraciones pendientes (`E01`), sesión de `coordinador_demo` y cierre de sesión (`E02`, `E11`), grupos y denegación `403` / restitución (`E03`–`E06`), CRUD web y REST de Recursos (`E07`–`E09`, `E13`–`E19`), auditoría conservada (`E10`), Swagger UI y ReDoc (`E12`, `E20`, `E21`).
