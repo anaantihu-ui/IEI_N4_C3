@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Bienvenido · Plataforma de Voluntariados{% endblock %}
+{% block content %}
+<section class="banner">
+  <div>
+    <span class="tag">EVALUACIÓN 3 · VOLUNTARIADOS</span>
+    <h2>Plataforma de Voluntariados y Actividades Comunitarias</h2>
+    <p>Espacio colaborativo para conectar iniciativas sociales, coordinar voluntarios y gestionar recursos.</p>
+  </div>
+  <div class="banner-shape" aria-hidden="true">
+    <span>+</span>
+    <span>+</span>
+    <span>+</span>
+  </div>
+</section>
+
+<div class="panel" style="padding: 36px; margin-bottom: 30px;">
+  <p class="eyebrow">ACCESO Y GESTIÓN</p>
+  <h2>Bienvenido a la Plataforma</h2>
+  <p class="muted">
+    Esta es la vista pública de bienvenida de la plataforma. Para interactuar con los registros de las actividades comunitarias, perfiles, organizaciones o inscripciones, debes autenticarte en el sistema.
+  </p>
+  <div style="margin-top: 24px; display: flex; gap: 16px; flex-wrap: wrap;">
+    {% if user.is_authenticated %}
+      <a href="{% url 'web:actividades_list' %}" class="button">Ir a Actividades Comunitarias</a>
+      <a href="{% url 'web:organizaciones_list' %}" class="button secondary">Ver Organizaciones</a>
+    {% else %}
+      <a href="{% url 'web:login' %}" class="button">Iniciar Sesión</a>
+      <a href="/api/" class="button secondary">Explorar API REST</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

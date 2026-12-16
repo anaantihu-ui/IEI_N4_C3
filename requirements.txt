@@ -1,7 +1,10 @@
-asgiref==3.13.0
-Django==5.2.17
-djangorestframework==3.18.3
-python-decouple==3.8
+# Entrega LOCAL con MariaDB 10.4.32 (Django 4.2 sin soporte desde abril 2026).
+asgiref==3.12.1
+Django==4.2.30
 sqlparse==0.6.0
-tzdata==2026.5
-mysqlclient>=2.2.1,<3.0
+tzdata==2026.3
+python-decouple==3.8
+mysqlclient>=2.2.0,<3.0
+djangorestframework==3.16.1
+drf-yasg==1.21.18
+swagger-spec-validator==3.0.4

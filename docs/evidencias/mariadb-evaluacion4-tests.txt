@@ -1,0 +1,38 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261215212555
+Nombre de usuario: DESKTOP-EDGH75Q\Home
+Usuario RunAs: DESKTOP-EDGH75Q\Home
+Nombre de la configuración: 
+Máquina: DESKTOP-EDGH75Q (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+Id. de proceso: 21072
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+La transcripción ha comenzado. El archivo de salida es .\pruebas-mariadb.txt
+PS C:\Users\Home\.gemini\antigravity\scratch\IEI_N4_C3> .\.venv\Scripts\python.exe manage.py test comunidad -v 2
+test_filters_indicators_and_business_errors (comunidad.test_schema.SchemaTests.test_filters_indicators_and_business_erro
+rs) ... ok
+test_password_is_input_only_and_patch_fields_are_optional (comunidad.test_schema.SchemaTests.test_password_is_input_only
+_and_patch_fields_are_optional) ... ok
+test_public_docs_do_not_allow_private_api_access (comunidad.test_schema.SchemaTests.test_public_docs_do_not_allow_privat
+e_api_access) ... ok
+test_schema_documents_all_crud_and_read_only_audit (comunidad.test_schema.SchemaTests.test_schema_documents_all_crud_and
+_read_only_audit) ... ok
+test_swagger_and_redoc_render (comunidad.test_schema.SchemaTests.test_swagger_and_redoc_render) ... ok
+test_concurrent_last_seat (comunidad.tests.ConcurrencyTests.test_concurrent_last_seat) ... ok
+test_concurrent_overlapping_resources (comunidad.tests.ConcurrencyTests.test_concurrent_overlapping_resources) ... ok
+test_concurrent_resource_reservations (comunidad.tests.ConcurrencyTests.test_concurrent_resource_reservations) ... ok
+
+----------------------------------------------------------------------
+Ran 98 tests in 470.577s
+
+OK
+Destroying test database for alias 'default' ('test_voluntariados')...
